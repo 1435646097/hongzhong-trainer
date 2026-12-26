@@ -1,0 +1,1661 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092e2e"><title>红中练习室 · 湖南麻将</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f5d296;--text:#fff6df;--muted:#bed4cc;--edge:#ffedc32b;--kai:STKaiti,KaiTi,'Kaiti SC','Songti SC','Noto Serif CJK SC',serif;--sans:'PingFang SC','Microsoft YaHei',system-ui,sans-serif}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 30%,#185c51 0,#0c413e 43%,#082e30 78%,#072629);background-attachment:fixed;color:var(--text);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.095;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.9' filter='url(%23n)'/%3E%3C/svg%3E")}
+#landscape{position:absolute;top:0;left:0;width:100%;height:100svh;min-height:640px;pointer-events:none;z-index:-1}
+button,summary{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;-webkit-tap-highlight-color:transparent}
+button{border:0;padding:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;user-select:none}
+button:disabled{cursor:default}button:focus-visible,summary:focus-visible{outline:3px solid #ffe599;outline-offset:5px}button:not(:disabled):active{transform:translateY(1px)}
+h1,h2,h3,p{margin:0}p{color:var(--muted)}.icon{width:1.22em;height:1.22em;flex:none;vertical-align:middle}
+header{max-width:1360px;width:91%;margin:auto;display:flex;align-items:center;justify-content:space-between;height:clamp(70px,10vh,96px);border-bottom:1px solid var(--edge)}
+.brand,nav,nav button,.score,.eyebrow,.progress,.after,.cue,.tip,.mini,.dialogHead,.example,.bars,.draws,.feedback h3{display:flex;align-items:center}
+.brand{font:bold 26px var(--kai);gap:14px;letter-spacing:2px}.logo{font-size:26px;display:block;transform:rotate(-9deg);position:relative;isolation:isolate}.logo:before{content:'';position:absolute;inset:0;background:#347764;box-shadow:inset 0 0 0 1px #ddb778;border-radius:4px;transform:translateX(5px) rotate(17deg);z-index:-1}
+nav{gap:26px;font-size:15px}nav button{min-height:40px;color:#f1ecd8}nav .icon{color:var(--gold)}.badge{font:600 12px var(--sans);border-radius:20px;color:#162e2c;background:var(--gold);min-width:18px;padding:1px 4px}
+main{position:relative;text-align:center;width:min(92%,1200px);margin:0 auto;padding:clamp(26px,5vh,68px) 0 34px}
+.progress{font-size:15px;color:#d5e5dd;max-width:540px;margin:auto;justify-content:space-between;gap:24px;white-space:nowrap}
+.progress strong{color:var(--gold);font-size:19px;font-weight:600;font-family:Arial,sans-serif}.score{gap:6px}.score .icon{border:1.5px solid currentColor;padding:2px;border-radius:50%;color:#94dcc4;width:17px;height:17px}
+.bars{flex:1;gap:7px}.bars i{height:5px;background:#ffffff26;border-radius:6px;flex:1}.bars .active{background:var(--gold);box-shadow:0 0 8px #fbd69a42}.bars .pass{background:#84d7b1}.bars .fail{background:#ed9476}
+.question{margin:clamp(32px,6.5vh,84px) 0 clamp(42px,7.2vh,86px)}
+.eyebrow{justify-content:center;gap:14px;color:var(--gold);font-size:15px;letter-spacing:5px}
+.eyebrow i{height:1px;width:54px;background:linear-gradient(90deg,transparent,#ebca88);position:relative}.eyebrow i:last-child{transform:rotate(180deg)}
+h1{font:700 clamp(42px,4.45vw,72px)/1.3 var(--kai);letter-spacing:.07em;margin:12px 0;text-shadow:0 4px 12px #001c1b50}.question h1{padding-left:.45em}.question p{letter-spacing:1px;color:#d3e5db;font-size:17px}
+.hand{user-select:none;display:grid;grid-template-columns:repeat(14,1fr);gap:clamp(4px,.45vw,7px);align-items:start;margin:0 auto;filter:drop-shadow(0 11px 10px #001a1c66)}
+.piece{display:flex;flex-direction:column;gap:1.12em;align-items:center;position:relative;font-size:clamp(12px,1.08vw,16px);-webkit-touch-callout:none;min-width:0}
+.piece>span:last-child{color:#c3dcd2;letter-spacing:.05em;transition:color .15s;white-space:nowrap}
+.tile{display:inline-block;position:relative;flex:none;pointer-events:none;width:1em;aspect-ratio:.735;border-radius:12% / 9%;background:linear-gradient(125deg,#fffdf4 16%,#fff9e8 67%,#f1e5ca 106%);box-shadow:inset 0 2px 1px #fff,inset 1px 0 0 1px #ddb778,0 .06em #d7c593,0 .105em #998b64,0 .145em #167664,0 .18em #104f47,0 .23em .13em #03221f99;transition:transform .15s,outline-color .15s;outline:2px solid transparent;outline-offset:2px}
+.face{position:absolute;inset:5% 4%;width:92%;height:90%;filter:drop-shadow(0 1px .3px #fff)}
+.piece .tile{width:100%;font-size:min(6vw,78px)}.piece[aria-pressed=true] .tile,.piece.best .tile{outline:3px solid #fbd381;transform:translateY(-15%);background:#fff4cd}.piece[aria-pressed=true]>span:last-child,.piece.best>span:last-child{color:var(--gold);font-weight:600}
+#actions{margin:clamp(20px,3.6vh,42px) 0 0}
+.cue{justify-content:center;gap:6px;color:var(--muted);font-size:15px;height:38px;margin-bottom:18px}.cue b{color:var(--gold)}.link{color:#d3e5db;font-size:15px;padding:8px}.link .icon{width:15px}.seal{border:1px solid #ffc8aa;border-radius:4px;color:#ffcfb6;background:#9f3a2d80;font-size:15px;line-height:20px;width:21px;font-weight:600}
+.primary,.secondary{height:58px;border-radius:14px;min-width:250px;padding:0 28px;gap:18px;font-size:19px;font-weight:700;letter-spacing:2px}
+.primary{background:linear-gradient(175deg,#ffe7ac,#efc077);color:#183d36;border:1px solid #ffe2a9;box-shadow:0 4px #a57439,0 9px 24px #081e1b61,inset 0 0 0 3px #ffdb9544}
+.primary:disabled{filter:saturate(.72);color:#52604b}.secondary{background:#123f3c;border:1px solid #d9c3957a;color:var(--gold);font-size:17px}
+.tip{gap:13px;margin:clamp(42px,7.5vh,95px) auto 0;justify-content:center;color:#c6dbd2;font-size:15px;border-top:1px solid var(--edge);width:fit-content;max-width:100%;text-align:left;padding:21px 20px 0}
+.tip>.icon,.feedback h3 .icon{width:24px;height:24px;color:var(--gold);gap:6px}.tip b{font-weight:600;color:var(--gold);margin-right:14px}.tip button{width:34px;height:34px;flex:none;color:#c4dace}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.09)}.piece[aria-pressed=false]:hover .tile,.piece:not([aria-pressed]):hover:not(:disabled) .tile{transform:translateY(-6%)}nav button:hover,.link:hover,.tip button:hover{color:var(--gold)}}
+/* Feedback and review */
+main.answered{padding-top:24px}.answered .question{margin:12px 0 32px}.answered h1,.summary h1{font-size:40px;padding:0}.answered .piece[aria-pressed=true]:not(.best) .tile{outline-color:#ed917b;background:#ffe2ce}.answered .piece[aria-pressed=true]:not(.best)>span:last-child{color:#ffb3a2}
+.feedback,.recap{max-width:760px;background:#092e2ee6;border:1px solid var(--edge);margin:24px auto 0;border-radius:20px;padding:20px 26px;text-align:left;box-shadow:0 12px 36px #07252344}
+.feedback h3{color:var(--gold);gap:6px}.feedback p,.recap p{margin:5px 0 10px;color:#e0ece3;font-size:15px}
+details{border-top:1px solid var(--edge)}summary{list-style:none;display:flex;gap:16px;align-items:center;min-height:44px;font-size:15px}summary::-webkit-details-marker{display:none}summary span{margin-left:auto;color:var(--muted)}summary b{color:var(--gold)}summary .icon:last-child{width:16px}details[open]>summary .icon:last-child{transform:rotate(90deg)}
+.draws{flex-wrap:wrap;gap:10px;align-items:flex-start;margin:5px 0 12px}.draws>button{display:block;text-align:center;min-width:58px}.draws>button:enabled small{color:var(--gold);text-decoration:underline;text-underline-offset:3px}.draws .tile{font-size:34px;display:block;margin:0 auto 8px}.draws small{font-size:12px}.detail p{color:#aecbc2;font-size:13px}.tied>summary{color:var(--muted);font-size:14px;text-decoration:underline}
+.after{justify-content:center;gap:16px;margin:24px auto 18px}.after button{min-width:172px;font-size:17px;height:50px;letter-spacing:1px;gap:10px}
+.summary{padding-top:9vh}.recap{max-width:620px}.recap details:first-child{border-top:0}.recap summary{min-height:56px}.mini{gap:4px;padding:12px 0 16px;font-size:32px}.mini .tile{font-size:inherit}.recap .mini,.entry .mini{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}.recap .tile,.entry .tile{width:100%}
+/* Dialogs */
+dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0;border-radius:22px;max-width:min(92vw,540px);width:100%;max-height:85svh;box-shadow:0 24px 100px #001413a1;overscroll-behavior:contain}dialog::backdrop{background:#001211b8;backdrop-filter:blur(5px)}body:has(dialog[open]){overflow:hidden}.dialogHead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#103c38;z-index:1;min-height:70px;padding:12px 20px 12px 26px;border-bottom:1px solid var(--edge)}.dialogHead h2{font:700 25px var(--kai)}.dialogHead button{width:40px;height:40px;border-radius:50%;background:#ffffff0f}.dialogBody{padding:20px 26px 26px}.dialogBody h3{font-size:17px;color:var(--gold)}.dialogBody p{margin:6px 0 18px;line-height:1.8;font-size:15px}.example,.entry{border-top:1px solid var(--edge);gap:16px}.example span:not(.tile){margin-left:auto}.example b{color:var(--gold)}.wide{width:100%;font-size:17px;height:48px;margin:10px 0;min-width:0}.entry{padding-top:14px;margin-top:14px}.empty{text-align:center;padding:40px 0}.empty .icon{width:42px;height:42px;color:var(--gold);margin-bottom:15px}
+@media(max-width:900px){
+ header{height:70px}.brand{font-size:22px;letter-spacing:1px}.logo{font-size:22px}nav{gap:18px;font-size:14px}
+ main{max-width:570px;padding-top:30px}.hand{grid-template-columns:repeat(7,1fr);gap:23px 6px}.piece{font-size:13px;gap:.96em}.piece .tile{font-size:min(11.8vw,72px)}.piece[aria-pressed=true] .tile,.piece.best .tile{transform:translateY(-10%);outline-offset:1px;outline-width:2px}
+ .question{margin:38px 0 39px}.question p{font-size:15px}.tip{margin-top:46px;font-size:14px;padding:17px 4px 0;align-items:flex-start;gap:10px}.tip b{display:block;margin:0 0 4px}.tip button{width:32px}.cue{margin-bottom:14px}#actions{margin-top:22px}.primary{height:54px}.recap .tile,.entry .tile{font-size:min(5vw,32px)}
+}
+@media(max-width:550px){
+ header{height:64px;width:93%}.brand{gap:10px;font-size:19px;letter-spacing:0}.logo{font-size:19px}nav{gap:12px;font-size:13px}nav button{gap:4px}.badge{font-size:11px;margin-left:-2px;min-width:15px}
+ main{width:92%;padding:23px 0 max(28px,env(safe-area-inset-bottom))}.progress{gap:13px;font-size:13px}.progress strong{font-size:17px}.score{gap:4px}.score .icon{width:15px;height:15px}.bars{gap:4px}.bars i{height:4px}
+ .question{margin:clamp(26px,5svh,52px) 0 clamp(30px,5.5svh,56px)}h1{font-size:clamp(31px,8.9vw,45px);margin:8px 0}.eyebrow{font-size:13px}.question p{font-size:14px;letter-spacing:.5px}
+ .hand{gap:19px 5px}.piece{font-size:12px}.cue,.link{font-size:14px}.tip{margin-top:38px;font-size:13px}.tip>.icon{width:21px;height:21px}.primary{font-size:18px;min-width:64%}#actions{margin-top:18px}
+ main.answered{padding-top:14px}.answered .question{margin:12px 0 22px}.answered h1,.summary h1{font-size:30px}.answered .hand{gap:13px 5px}.feedback,.recap{margin-top:14px;padding:13px;border-radius:14px}.feedback p,.recap p{font-size:14px}.feedback h3{font-size:16px}.detail p{font-size:12px}.hand{gap:16px 4px}.primary{height:46px}
+ summary{gap:5px;font-size:13px}summary .icon:last-child{width:13px}summary span{font-size:12px}.after{gap:12px;margin:16px auto}.after button{padding:0 10px;flex:1;min-width:0;font-size:16px;height:46px;gap:7px}.dialogHead{padding:8px 14px 8px 18px;min-height:60px}.dialogHead h2{font-size:22px}.dialogBody{padding:15px 18px 19px}.dialogBody p{font-size:14px}.dialogBody .mini{font-size:27px}.example{gap:10px}.wide{font-size:16px}.summary>p{font-size:14px}
+}
+@media(max-width:365px){nav{gap:10px;font-size:12px}.brand{font-size:17px}nav .icon{display:none}.question{margin:20px 0 24px}.progress{gap:9px}.tip{margin-top:26px}.detail summary{font-size:12px}.hand{gap:16px 4px}.primary{height:46px}}
+@media(max-height:740px) and (min-width:901px){main{padding-top:24px}.question{margin:30px 0 40px}h1{font-size:48px}.tip{margin-top:34px}#actions{margin-top:18px}.cue{margin-bottom:12px}}
+/* Difficulty and table discards */
+.practice,.summary{padding-top:clamp(16px,3vh,36px)}
+.levels{display:flex;max-width:320px;margin:0 auto clamp(16px,2.5vh,28px);padding:4px;border:1px solid var(--edge);background:#062d2dbb;border-radius:30px;box-shadow:inset 0 1px 5px #04212266}
+.levels button{flex:1;min-height:36px;font-size:15px;letter-spacing:2px;color:#d2e4dc;border-radius:24px}
+.levels [aria-pressed=true]{background:linear-gradient(165deg,#ffe7b1,#ebbd7a);font-weight:bold;color:#153d35;box-shadow:0 1px 4px #051d21}
+.practice .question{margin:clamp(20px,4vh,56px) 0 clamp(34px,5vh,72px)}
+.practice:has(.river) .question{margin:clamp(14px,2vh,26px) 0 0}
+.practice h1{margin:6px 0;font-size:clamp(40px,4.1vw,64px)}
+.river{display:flex;align-items:center;justify-content:center;gap:18px;color:var(--muted);width:fit-content;max-width:100%;padding:12px 20px 17px;background:#042d2e99;border:1px solid var(--edge);border-radius:14px;margin:clamp(16px,3vh,32px) auto clamp(34px,5.2vh,68px);font-size:14px}
+.riverTiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:clamp(24px,2.25vw,35px)}.riverTiles .tile{width:1em;max-width:100%}
+.answered>.river{margin:0 auto 32px}.answered:has(.river) .question{margin-bottom:12px}.answered .riverTiles{font-size:23px}
+.entry .river,.recap .river{padding:6px 10px 10px;gap:10px;margin:6px auto 12px;border-radius:12px;font-size:12px}.entry .riverTiles,.recap .riverTiles{font-size:20px;gap:3px}
+@media(max-width:600px){
+ .levels{max-width:264px;margin-bottom:14px;padding:3px}.levels button{min-height:34px;font-size:14px}
+ .practice h1{font-size:clamp(28px,8.6vw,41px)}.practice .question p{font-size:clamp(12px,3.5vw,15px);letter-spacing:0}
+ .river,.entry .river,.recap .river{flex-direction:column;gap:7px;padding:7px 9px 13px;font-size:12px;margin:15px auto 28px;border-radius:12px}
+ .riverTiles,.answered .riverTiles,.entry .riverTiles,.recap .riverTiles{font-size:6.1vw;gap:3px}.entry .riverTiles,.recap .riverTiles{font-size:5.35vw}
+ .answered>.river{margin:0 auto 21px}.answered .riverTiles{font-size:5.4vw}.entry>.river,.recap .river{margin:4px auto 12px}
+}
+@media(max-height:740px){.practice{padding-top:12px}.levels{margin-bottom:10px}.practice:has(.river) .question{margin-top:10px}.practice>.river{margin:10px auto 24px}.practice #actions{margin-top:10px}.practice .cue{margin-bottom:7px}}
+/* Expert coaching: the hint ring stays distinct from the lifted selection. */
+.coach{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin:8px auto 0}
+.coach strong{font-weight:500;color:#ffdf9f;line-height:1.5}.coach .icon{margin-right:6px;vertical-align:-.23em}
+.hintBtn{border:1px solid #a1d7c880;background:#0b3635b3;border-radius:24px;min-height:36px;padding:5px 16px;font-size:14px;color:#d2f6ea}
+.clue:not(:empty){margin:8px auto 0;max-width:580px;color:#d6eae1;font-size:15px;text-wrap:pretty}
+.candidate .tile{outline:3px solid #67ebc6;outline-offset:1px;box-shadow:0 0 15px #6ce9c283,0 .12em #998b64}
+.candidate>span:last-child{border:1px solid #67ebc6;border-radius:16px;padding:0 .3em;color:#acffe4;margin:-1px 0}
+.math{margin:8px 0;border-radius:12px;background:#031e2180;padding:5px 12px}
+.mathRow{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-size:15px;padding:6px 0}
+.mathRow span{color:var(--muted)}.mathRow b{color:var(--gold);margin-left:auto;font-variant-numeric:tabular-nums}
+.mathRow+.mathRow{border-top:1px solid var(--edge)}.crossed{display:block;color:var(--muted);font-size:13px}
+@media(max-width:600px){
+ .coach{font-size:14px}.clue:not(:empty){font-size:13px}.hintBtn{min-height:34px;font-size:13px}
+ .mathRow{font-size:13px;gap:3px 8px}.math{padding:4px 9px}.candidate .tile{outline-width:2px}
+ .practice:has(.coach) .question{margin-top:8px}.practice:has(.coach)>.river{margin-top:10px;margin-bottom:24px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Shared save and login */
+#saveStatus:empty{display:none}
+#saveStatus{position:fixed;right:12px;bottom:9px;z-index:4;color:#c7d9d1;background:#082e30d9;border:1px solid var(--edge);border-radius:20px;padding:4px 10px;font-size:11px;pointer-events:none}#savePanel input{display:block;width:100%;height:48px;border:1px solid var(--edge);border-radius:10px;background:#062d2d;color:var(--text);padding:0 14px;font:inherit}#savePanel input:focus{outline:2px solid var(--gold);outline-offset:2px}.loginError{min-height:1.6em;color:#ffb3a2!important;margin:8px 0!important}#savePanel{max-width:min(92vw,460px);border-radius:20px;background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0}#savePanel::backdrop{background:#001211b8;backdrop-filter:blur(5px)}#savePanel .dialogBody{padding:24px}#savePanel h2{font:700 25px var(--kai);margin-bottom:12px}#savePanel p{line-height:1.7;margin-bottom:18px}#savePanel button{width:100%;margin-top:10px}@media(max-width:550px){#saveStatus{font-size:10px;right:7px;bottom:6px;padding:3px 8px;max-width:80vw;text-align:right}}
+</style>
+</head>
+<body>
+<canvas id="landscape" aria-hidden="true"></canvas>
+<header><div class="brand"><span class="logo"></span>红中练习室</div><nav></nav></header>
+<div id="saveStatus" role="status"></div>
+<main id="game"></main>
+<dialog aria-labelledby="dialogTitle"><div id="popup"></div></dialog>
+<dialog id="savePanel" aria-labelledby="saveTitle"></dialog>
+<script>const Mahjong = (() => {
+  const RED = 27;
+  const name = t => t === RED ? '红中' : '一二三四五六七八九'[t%9] + '万筒条'[Math.floor(t/9)];
+  function parse(code) {
+    return code.split('/').flatMap((s,i) => [...s].map(r => i*9 + Number(r)-1));
+  }
+  function count(hand) {
+    const c = Array(28).fill(0);
+    for (const t of hand) c[t]++;
+    return c;
+  }
+
+  // For each suit, find the most natural tiles we can use in m groups and p pairs.
+  // State 2*m+p allows up to four groups and one pair. Missing slots can be
+  // filled by any future draw or by a joker, including an entirely absent group.
+  const memo = new Map([['000000000', [0,-99,-99,-99,-99,-99,-99,-99,-99,-99]]]);
+  function suit(c) {
+    const key = c.join('');
+    if (memo.has(key)) return memo.get(key);
+    const i = c.findIndex(n => n > 0);
+    c[i]--;
+    const rest = suit(c);
+    const out = rest.slice(); // leave this tile unused
+    function add(prev, n, pair = false) {
+      for (let j=0; j<(pair ? 10 : 8); j+=pair ? 2 : 1) {
+        const k = j + (pair ? 1 : 2);
+        out[k] = Math.max(out[k], prev[j]+n);
+      }
+    }
+    add(rest,1); add(rest,1,true);
+    if (c[i]) {
+      c[i]--;
+      const two = suit(c);
+      add(two,2); add(two,2,true);
+      if (c[i]) { c[i]--; add(suit(c),3); c[i]++; }
+      c[i]++;
+    }
+    for (const j of [i+1,i+2]) {
+      if (!c[j]) continue;
+      c[j]--; add(suit(c),2);
+      if (j===i+1 && c[i+2]) { c[i+2]--; add(suit(c),3); c[i+2]++; }
+      c[j]++;
+    }
+    c[i]++;
+    memo.set(key, out);
+    return out;
+  }
+  function distance(c) {
+    let pairs = 0, singles = 0;
+    for (let i=0; i<RED; i++) { pairs += c[i]>>1; singles += c[i]%2; }
+    const seven = 2*pairs + Math.min(7-pairs, singles);
+    let prev = suit(c.slice(0,9));
+    for (let s=9; s<=18; s+=9) {
+      const part = suit(c.slice(s,s+9)), next = Array(10).fill(-99);
+      for (let i=0; i<10; i++) for (let j=0; j+i<10; j++) {
+        if (i & j & 1) continue;
+        next[i+j] = Math.max(next[i+j], prev[i]+part[j]);
+      }
+      prev = next;
+    }
+    return Math.max(0,14 - Math.max(seven,...prev) - c[RED]);
+  }
+  function analyze(hand, river=[]) {
+    // Discards reduce the unseen pool but cannot be used to complete a group.
+    const seen = count([...hand,...river]), c = count(hand), options = [];
+    for (let t=0; t<RED; t++) {
+      if (!c[t]) continue;
+      c[t]--;
+      const left=distance(c), draws=[];
+      let total=0;
+      for (let d=0; d<=RED; d++) {
+        if (seen[d]===4) continue;
+        c[d]++;
+        if (distance(c)<left) {
+          draws.push({tile:d,n:4-seen[d]});
+          total+=4-seen[d];
+        }
+        c[d]--;
+      }
+      options.push({tile:t,left,draws,total});
+      c[t]++;
+    }
+    options.sort((a,b) => a.left-b.left || b.total-a.total || a.tile-b.tile);
+    for(const o of options) o.best = o.left===options[0].left && o.total===options[0].total;
+    return options;
+  }
+  // Enumerate real examples from this hand only. The joker can be reassigned later.
+  function examples(hand) {
+    const c=count(hand), result=[];
+    for(let i=0; i<RED; i++) {
+      if (c[i]>=2) result.push({kind:'刻子',tiles:[i,i,RED],as:i});
+      if (i%9<=6) for(let j=i; j<=i+2; j++) {
+        const natural=[i,i+1,i+2].filter(t=>t!==j);
+        if(natural.every(t=>c[t])) result.push({kind:'顺子',tiles:[i,i+1,i+2].map(t=>t===j ? RED:t),as:j});
+      }
+      if (c[i]) result.push({kind:'将',tiles:[i,RED],as:i});
+    }
+    return result;
+  }
+  // Produce one complete layout for the player to inspect, including each joker's role.
+  function layout(hand) {
+    const c=count(hand), pairs=[];
+    for (let t=0;t<RED;t++) {
+      for(let i=0;i+1<c[t];i+=2)pairs.push([t,t]);
+      if(c[t]%2)pairs.push([t,RED]);
+    }
+    if(pairs.length<=7){
+      while(pairs.length<7)pairs.push([RED,RED]);
+      return pairs.map(([t,u])=>[{tile:t,as:t},{tile:u,as:t}]);
+    }
+    function form(needsPair){
+      const t=c.findIndex((n,i)=>i<RED&&n>0);
+      if(t<0){
+        const groups=[];
+        const wild=()=>({tile:RED,as:RED});
+        for(let j=needsPair?2:0;j<c[RED];j+=3)groups.push([wild(),wild(),wild()]);
+        if(needsPair)groups.push([wild(),wild()]);
+        return groups;
+      }
+      const possibilities=[];
+      if(needsPair)possibilities.push([t,t]);
+      possibilities.push([t,t,t]);
+      for(let i=t-2;i<=t;i++)if(i>=0&&i%9<=6)possibilities.push([i,i+1,i+2]);
+      for(const target of possibilities){
+        const part=target.map(as=>{
+          const tile=c[as]>0?as:RED;
+          c[tile]--;return {tile,as};
+        });
+        const pair=target.length===2;
+        const rest=c[RED]>=0 ? form(needsPair&&!pair) : null;
+        for(const x of part)c[x.tile]++;
+        if(rest)return pair?[...rest,part]:[part,...rest];
+      }
+      return null;
+    }
+    return form(true);
+  }
+  return {RED,name,parse,count,distance,analyze,examples,layout};
+})();
+if (typeof module!=='undefined') module.exports=Mahjong;
+
+// Generated by tools/select-hands.js. IDs are positions within each bank.
+const Challenges = [[["11122356678/66//1",""],
+["111223889/55779",""],
+["22445/3444579//11",""],
+["22455568/12468//1",""],
+["344556/11222388",""],
+["/1123489/11224/11",""],
+["6677/123334688//1",""],
+["4567/1235677789",""],
+["5578/344567888//1",""],
+["12223468/225666",""],
+["22556777889/45//1",""],
+["1223/44567/11688",""],
+["567899/56/4489/11",""],
+["234499/3347889//1",""],
+["33/111334556789",""],
+["34457/1223468//11",""],
+["225666799/3446//1",""],
+["24445667888/678",""],
+["788/1333444567//1",""],
+["557/2333/4445689",""],
+["3457/111467789//1",""],
+["1135/2244788999",""],
+["2467888/22467//11",""],
+["1278/223455779//1",""],
+["11199/455667899",""],
+["1123799/66778//11",""],
+["3578/233345599//1",""],
+["111456777/11124",""],
+["11233357/11567//1",""],
+["1366678/4677899",""],
+["4567888/234556//1",""],
+["1246/2266678899",""],
+["12336899/3388//11",""],
+["135667/2444578//1",""],
+["678/23345567789",""],
+["3588/11233468//11",""],
+["7999/56/1233667/1",""],
+["111678/11168999",""],
+["33567/34778889//1",""],
+["66/115677/333688",""],
+["23355678/33456//1",""],
+["244566799/44499",""],
+["35677/1333789//11",""],
+["455567/12799/77/1",""],
+["33567/333456667",""],
+["8889/568/44478/11",""],
+["114478/2233345//1",""],
+["344566777/11567",""],
+["133445678/4566//1",""],
+["4446678/1222889",""],
+["333/2334445679//1",""],
+["2334/1245556679",""],
+["12677/5677899//11",""],
+["3568/345577889//1",""],
+["456/11222334888",""],
+["1344566789/23//11",""],
+["112799/7779/244/1",""],
+["234678/66777899",""],
+["4457889/123678//1",""],
+["133777/12333489",""],
+["112236788/2288//1",""],
+["112556/33778/111",""],
+["46677/1123678//11",""],
+["335689/1123357//1",""],
+["12333456667778",""],
+["244468/246999//11",""],
+["3377/112456778//1",""],
+["345588/88/445566",""],
+["33445667788/45//1",""],
+["2233457/2333567",""],
+["12355/45566699//1",""],
+["33555/2388/68899",""],
+["557/113345567//11",""],
+["111235/2235799//1",""],
+["4499/2234455667",""],
+["123457/234588//11",""],
+["136667999/3568//1",""],
+["44555677799/123",""],
+["1333/122334668//1",""],
+["22445/113347778",""],
+["1134567/334445//1",""],
+["22333499/224667",""],
+["5789/11234668//11",""],
+["4499/133445689//1",""],
+["23445688/112234",""],
+["1245679/23345//11",""],
+["24457/11444667//1",""],
+["233345567/22277",""],
+["55677/11224566//1",""],
+["566799/22244588",""],
+["344455/3455688//1",""],
+["1346688/2233355",""],
+["2334579/24777//11",""],
+["12224489/46778//1",""],
+["99/222344567888",""],
+["1246778/34456//11",""],
+["3446788/444579//1",""],
+["22778899/577889",""],
+["3446668/222789//1",""],
+["1255/1125556688",""]],
+[["334555/1345888//1","359/133489/355"],
+["233344889/13344","4999/12558/128"],
+["35567779/1134//11","288/234577/148"],
+["12223599/23378//1","555789/667/378"],
+["344456778899/22","3589/12/111256"],
+["111445/134589//11","23779/69/14448"],
+["4557999/55/5799/1","49/13789/45567"],
+["444678/44556789","12479/23338/16"],
+["1122678/335588//1","126/2667/13455"],
+["33578999/115679","15678/2/124677"],
+["1333888/123679//1","1128/49/667888"],
+["122345899/12555","3666/45789/258"],
+["13445/2345788//11","124555667/9/13"],
+["1135679/133567//1","23468/234579/2"],
+["4445557789/1234","13579/79/12445"],
+["1146/12233356//11","77/2239/167788"],
+["24556899/23479//1","136788/788/488"],
+["11134678/123456","557/12369/3479"],
+["1336899/33/1166/1","13349/146/2699"],
+["2455/4577/123666","14559/35669/48"],
+["12356778/34568//1","3466/136/13388"],
+["445788/23366777","55599/66/33359"],
+["2467799/34566//11","23335/56/13339"],
+["3579/112666799//1","2247/356/11333"],
+["678/22333445999","12579/47788/11"],
+["667/44479/1233/11","4/45578/146779"],
+["22345/6699/2246/1","55/46799/13449"],
+["888/23446778889","45/1249/346668"],
+["2256677/445778//1","123456/3479/39"],
+["12334466/133455","1569/5689/6799"],
+["111678/3346778//1","22/23445599/48"],
+["1133689/1115599","3999/3359/3779"],
+["33467888/6889//11","225/88/3455589"],
+["3368/122445999//1","12679/45567/28"],
+["22334488/344566","2389/1225/1269"],
+["4566888/12799//11","24469/49/66779"],
+["2234799/233446//1","23456/6688/159"],
+["234445666/23466","14788/455/3467"],
+["23366899/12255//1","239/34457/3479"],
+["246667889/55688","3899/2557/4689"],
+["35888/56677789//1","1344689/59/448"],
+["22788/133344668","11256/1119/899"],
+["34456/5779/999/11","49/13444567/14"],
+["133679/2256677//1","13667/37789/13"],
+["11134567889/222","45699/5689/145"],
+["11233678/1246//11","1223/123566/67"],
+["133345577/3579//1","55/3367799/478"],
+["234/566677/11199","489/1225588/56"],
+["12355677799/68//1","127889/29/3378"],
+["46889/223336667","245/1224679/12"],
+["13778899/44489//1","1499/779/56689"],
+["2335568/2277799","366679/18/4556"],
+["11367/1123555//11","4/112457/15689"],
+["55779/334567/12/1","335/5/12334499"],
+["22233344599/345","1266/11359/147"],
+["235/123688999//11","3345589/3589/2"],
+["33455/13556779//1","126/3556/24689"],
+["23444555/345556","2348/22256/235"],
+["12346/23456888//1","29/2458/233689"],
+["11344455/133788","178/145578/557"],
+["678/1123346688//1","122678/12255/3"],
+["2247789/2234466","48889/7/123678"],
+["123556888/466//11","12589/236688/1"],
+["113336889/3466//1","156/344/226779"],
+["12444/223344567","236899/256/123"],
+["24/1233455668//11","677/13367/2679"],
+["112455789/3556//1","12256669/8/223"],
+["12233366888/456","444457/34/2559"],
+["77889/668/22557/1","29/25555/13448"],
+["113668/344677/44","113569/1899/79"],
+["/1222345577889//1","3689/13/157899"],
+["455578/11166679","11679/3899/137"],
+["33678/2357778//11","2355/223569/47"],
+["13588/12455688//1","2268/11/134667"],
+["13555/122334456","23345/79/13446"],
+["2444/12357/556/11","199/7/14477899"],
+["3338889/357/357/1","345/9/22336678"],
+["344566/23466688","122245/1336/66"],
+["3446/336677899//1","345/24556/3667"],
+["788//11444567788","3889/35668/334"],
+["23456778/35667//1","228/1244588/26"],
+["2266/133/2255589","337/455/448999"],
+["445678/244777//11","227/469/133569"],
+["113555/13889/57/1","239/2569/22247"],
+["23456677//222345","12578/3457/288"],
+["11124568/7899//11","6/344799/11456"],
+["344777/1244677//1","467/5669/11779"],
+["23334455677/123","114889/25/4779"],
+["44789/11133568//1","2246/3457/1356"],
+["12237778/111389","113679/2238/14"],
+["112355677/4466//1","33679/1445/357"],
+["455677/11222799","13333589/2/366"],
+["355/233345567//11","123459/26/1123"],
+["24556/12334688//1","348/1247/11356"],
+["34555/234556667","1789/18889/238"],
+["34588/1136668//11","28/1233445/369"],
+["12246777/34477//1","256/12447/5799"],
+["34456678/333678","67899/78/12479"],
+["1157779/444567//1","3445567/337/24"],
+["222777/12556679","14789/22339/37"],
+["12233445/45577//1","1168/2589/1479"],
+["/12245556667889","3345/4899/1117"],
+["667/111234578//11","2678/5778/3359"],
+["11468/12667899//1","3356/36/135889"],
+["12223478889/789","13559/134/2379"],
+["799/233345689//11","56779/679/1278"],
+["33677899/33479//1","158/12444/3558"],
+["455567789/888/77","334567/28/1338"],
+["13345566/55778//1","1122489/2468/3"],
+["335/12333457888","223467/1247/19"],
+["123444566/4555//1","3/124588999/17"],
+["222689/46777889","134/244455/167"],
+["1345777889/78//11","188/2478/45678"],
+["344568/1333479//1","4566788/68/567"],
+["2334456/1237889","11237/112/2778"],
+["11223346/13/46/11","1479/122336/37"],
+["12246/12357779//1","111347//333479"],
+["223344/44568999","349/227889/347"],
+["456677/4557788//1","224/679/223358"],
+["122345888/24779","233899/467/358"],
+["44567889/56999//1","15779/77889/27"],
+["1123457889/1222","267/113359/258"],
+["34589/577/5666/11","13446/1278/448"],
+["233667789/3488//1","122277/1/33388"],
+["11244456789/234","136/2358/11347"],
+["244457/334789//11","889/2355669/23"],
+["111333489/4667//1","167/779/333556"],
+["11123335/456789","12389/266888/9"],
+["2266/4699/11799/1","25577/1477/239"],
+["778889/12234579","15/1469/115678"],
+["23344568/57789//1","123668/2499/79"],
+["2246/1113345556","245557/8/13688"],
+["99/346/3444567/11","3556888/13469"],
+["46667/13467889//1","168/33447899/6"],
+["22234/112333678","337/13688/2579"],
+["556667/245699//11","248/122249/238"],
+["6689/113566788//1","9/2224889/4579"],
+["22233446777//345","55888/19/12689"],
+["11223/334/22778/1","13699/125/7999"],
+["112345/11244568","13569/138/5689"],
+["11145667/12345//1","357/56667788/8"],
+["23344457/133377","66/2369/122458"],
+["1222378/33557//11","69/2223379/116"],
+["124689/4556789//1","144478/46699/4"],
+["333678/11233666","35/1359/114488"],
+["22344/1136788//11","4/35677/566889"],
+["346667//4678899/1","678/227/223468"],
+["23445567889/555","34668/3347/467"],
+["1255/1122566/11/1","13667/126679/5"],
+["12344588/115789","56/1248999/678"],
+["12223445789/12//1","11379/66/12336"],
+["34445677/133678","4667788/44/149"],
+["3356/13345556//11","1569/358/35588"],
+["12278/55667889//1","38/24778/13577"],
+["22344/234555789","245/2236679/78"],
+["2246/23355677//11","12569/23/33456"],
+["233568/1123444//1","3355577/133/26"],
+["23488/222333445","7/123447/34689"],
+["5588/1223588/66/1","233557/17/4788"],
+["457/11233457899","78/1228/235799"],
+["23445666/24677//1","4/445889/23899"],
+["1237889/1223457","66667/689/4677"],
+["23446689/4555//11","13345/1489/139"],
+["345556899/3389//1","13446/33/22577"],
+["35667789/123567","1489/1369/4667"],
+["22235567/4668//11","45/2444678/449"],
+["57899/11235688//1","1/1233679/4678"],
+["22789/345788899","6789/2799/1458"],
+["2234456688/556//1","2367/125/23448"],
+["112/13445677999","4667/679/24578"],
+["344566789/7899//1","112355567/49/7"],
+["333678899/13899","29/11125778/49"],
+["455579/345679//11","1256669/2/1679"],
+["466789/1144668//1","158/1138/45678"],
+["55678/444567889","11356/3789/234"],
+["24778/2255677//11","257/123699/134"],
+["357/2234447889//1","22/1266899/599"],
+["22777889/123444","156999/79/1667"],
+["22356/22334488//1","22456/258/1256"],
+["334/444556678/89","58/2599/123667"],
+["22257/11233457//1","5678/344/35588"],
+["/445667/45777899","6/1788889/6669"],
+["245/122235777//11","13669/2556/346"],
+["11/13589/456778/1","468/22569/1788"],
+["24567789/222333","3335557/1268/4"],
+["1237888/24488//11","47/2334555/668"],
+["12288/24566789//1","11223666/26/16"],
+["666/12234455688","45589/3339/224"],
+["133466779/5577//1","1235/167/23579"],
+["23334567788/455","15/4569/333579"],
+["3334/234556777//1","224568/1259/19"],
+["2447899/2345679","1778/4579/7889"],
+["1123337889/35//11","1146/336/67799"],
+["3578/235556778//1","235999/38/4579"],
+["23445679/111678","147789/1/12567"],
+["12234468/7788//11","67/66778/45579"],
+["22256689/66899//1","45/123357889/6"],
+["22345/333455566","6/4577788/1145"],
+["22446688/11578//1","3577/12235/289"],
+["3379/2234445667","2378899/69/347"],
+["334556667/5568//1","12/224559/1149"],
+["335556679/22799","13999/46/23457"],
+["6667/34667899//11","368/14678/1556"],
+["123579/3455668//1","3568/3667/1135"],
+["22678/223445777","1688/11456/445"],
+["1177899/13677//11","133567/1138/11"],
+["11225667899/57//1","113888/579/167"],
+["13445666/778899","45578/1379/267"],
+["336899/1122556//1","699/257899/279"],
+["2456778/1235788","45567/168/2377"],
+["33/11124567889//1","12358/1699/129"],
+["33/112445688899","1249/25558/388"],
+["12344668/5666//11","29/1236779/337"],
+["24445567/668/33/1","5688/1115689/7"],
+["11223399/566788","24/22577/24668"],
+["345588/116779//11","1578/1889/2344"],
+["127788/4667899//1","23667/3668/339"],
+["112333789/34577","11224/5689/579"],
+["112456677/4488//1","267/3449/13569"],
+["5699/1233455778","19/2367789/257"],
+["1234556779/789//1","13479/33459/27"],
+["55699/112355777","2456678/168/17"],
+["6778/11124677//11","169/223666/169"],
+["2356689/344567//1","3367/489/12579"],
+["6688/2234667788","389/123347/459"],
+["113567/345688//11","1667/899/11247"],
+["3357/112334778//1","225/689/123789"],
+["234777889/44888","1226999/9/1777"],
+["138899/3367799//1","1168/4457/5578"],
+["22/122344457/688","1249/22/157789"],
+["345679/4446999//1","335679/11347/4"],
+["111235599/11677","2225/5569/2229"],
+["3446777889/34//11","1334/5788/1125"],
+["335579/2456667//1","4449/225777/79"],
+["133456/34588999","12246/579/5699"],
+["223567/235677//11","12233889/9/478"],
+["1224699/233/222/1","555/2366778/66"],
+["33678/223444666","448/11146/1277"],
+["5688/99/1125577/1","15/1467789/799"],
+["466788/45567788","378/6899/24599"],
+["2234567999/246//1","233/5559/13699"],
+["35558999/244556","233377/67/3679"],
+["57/1222444578//11","5779/258889/27"],
+["11667789/46/455/1","14578/99/24446"],
+["22/112223444678","233/347/133389"],
+["1133345568/78//11","3667889/79/678"],
+["12277/12223457//1","11145678/47/16"],
+["111/12335567888","337/13444/1128"],
+["56678899/23377//1","55689/45/35667"],
+["334556777/23377","1299/2347/3356"],
+["344777/4566788//1","67/25789/13579"],
+["11178/114456668","6/1556/1123366"],
+["3457/23334668//11","13444/448/3566"],
+["456679/1122479//1","12558/1/133557"],
+["11666/244567999","4777/13569/368"],
+["455677789/335//11","159/136678/789"],
+["112334688/1146//1","255599/29/2445"],
+["666778/34555789","55568999//2349"],
+["11/1355/1224488/1","12/125679/3789"],
+["1167889/4556788","3359/1558/2468"],
+["12223345667/11//1","4677/5567/1368"],
+["222446/22345579","13/255799/3499"],
+["11578/5666/456/11","1155/899/24459"],
+["46677/11234589//1","688/1124488/36"],
+["122334555/24666","99/22345779/59"],
+["111234/113688//11","134559/689/233"],
+["123679/2248999//1","17/333458/4579"],
+["444556789/56777","14789/678/1568"],
+["225699/1122488//1","1114589/12/146"],
+["2244479/3344567","14557/13349/33"],
+["112344566//1199/1","578899/24/4799"],
+["566788/12667888","455779/249/667"],
+["246/122255677//11","1335668/899/58"],
+["33/22455/455567/1","15668/47/14456"],
+["234778999/33789","559/124679/289"],
+["557/123346888//11","78/5677789/255"],
+["/1125677/233377/1","257/233357/139"],
+["12334556/111456","44678/2479/799"],
+["3356/223355688//1","2345/23/112337"],
+["1223444599/3399","2369/389/22567"],
+["35/33344567778//1","1244/34889/569"],
+["12333/233668899","222469/378/125"],
+["3334/12234778//11","15788/569/7889"],
+["245/1125677888//1","2248/146689/46"],
+["4566/1113456999","1/23558/135689"],
+["45778/1222368//11","5568899/379/12"],
+["33/1244/4668999/1","227/23479/4448"],
+["234/22346888999","16/134668/1278"],
+["77899/356688/11/1","4568/19/335557"],
+["123455/6888/3477","55689/4779/457"],
+["555/1344566789//1","335778/5559/34"],
+["1345789/1223778","117/113577/158"],
+["115789/334445//11","345667/7/35568"],
+["345699/3367799//1","3459/4478/2456"],
+["35667778/678999","13446889/27/44"],
+["68899/456/1112/11","236/2788/34466"],
+["4667/77899/3445/1","223359/269/278"],
+["333567/12356678","347/1479/14447"],
+["1122788/245566//1","11257/578/1278"],
+["127778/12344577","67/224779/1135"],
+["34445677888/12//1","335/257/114569"],
+["1366688/1222355","12489/55/15999"],
+["666779/234/688/11","17789/1678/199"],
+["1145577/233456//1","128/1289/47789"],
+["33444/222356789","123/45556779/8"],
+["134589/667789//11","122366/89/4455"],
+["5677/223444689//1","57/456679/1599"],
+["112333567/88899","112467/126678"],
+["1166/112255689//1","57/224677/4667"],
+["1355899/3345678","234589/3557/48"],
+["99/23345567778//1","3457/13449/447"],
+["222346699/24499","333/56669/2669"],
+["233356678/356//11","12/14/12566678"],
+["23345778/34499//1","1255799/19/458"],
+["355678/11223344","13/167789/1225"],
+["44578/4567799//11","4899/45889/279"],
+["5789/133356899//1","1245/3444566/9"],
+["55888/123788899","34599/37799/67"],
+["22446/33556778//1","366/34568/2577"],
+["122355/13445679","3356/479/13899"],
+["1244566678/234//1","155569/1478/16"],
+["444/46688/445688","146/3449/25567"],
+["224/35/4445667/11","2333458/159/15"],
+["3389/112234557//1","589/23469/2589"],
+["222566777/23488","12389/2367/399"],
+["245689/113444//11","112445/467/145"],
+["1279/123457888//1","124/334468/116"],
+["234/11677888999","156688/458/158"],
+["223345588/6899//1","246999/234599"],
+["22445678/557778","568/34479/2347"],
+["1345566789/678//1","234679/36/1224"],
+["2445588/1156667","2224569/48/677"],
+["445789/133444//11","1223478/34/267"],
+["113345568/4677//1","55677/25559/58"],
+["11135556677/456","389/2456/13468"],
+["34688/2345577//11","289/3456689/36"],
+["1133/244456689//1","122234/7/34679"],
+["455567789/11789","3349/557/55789"],
+["67/1122677/1199/1","23446/4445/115"],
+["556888/33566789","3558/23/245689"],
+["11223345/11788//1","144468/4/11334"],
+["3446/1134445599","133344579/18/5"],
+["23889/3334556//11","2389/6678/5789"],
+["1124456778/568//1","146778/33469/3"],
+["1236668/4567999","233/1567/11148"],
+["455678/133455//11","44556799/4/266"],
+["24777/12336779//1","245/36/1134789"],
+["567788899/55678","114577/24/1458"],
+["11266/22445579//1","12668/56/12358"],
+["2268/1234456689","359/11459/1389"],
+["34556778/44479//1","2458/2459/1589"],
+["5699/2233444588","445577/458/356"],
+["4589/33466678//11","4688/125/56669"],
+["124689/2345567//1","588/127/122256"],
+["123556667/45556","1779/69/446899"],
+["5557789//12556/11","2/22678/124888"],
+["11344/11268889//1","333679/46/1245"],
+["22234455678/888","1244599/5569/4"],
+["13344557/22355//1","1249/568/14588"],
+["1222345/2366889","1269/34477/369"],
+["4446/123344567//1","12366/23588/13"],
+["111355677/23789","233588/3556/34"],
+["1334556/13444//11","6789/5559/2568"],
+["4555677/445799//1","246/56789/3346"],
+["33445566/344599","112567/24/1558"],
+["2247999/13678//11","677/23349/3579"],
+["114556779/1288//1","12357/224677/4"],
+["/234/34455566999","589/13/1112359"],
+["122899/1133799//1","1257/223/34578"],
+["133388/13445678","35/288/1145678"],
+["11124/13455667//1","123679/12257/9"],
+["2225667888/1356","129/34577/2589"],
+["356/126677888//11","11234/56778/37"],
+["345668/2445588//1","358/35579/1477"],
+["11778899/567799","225568/348/389"],
+["24557889/3388//11","12366/35799/29"],
+["34468/11222367//1","34466/113/4889"],
+["345/11233457999","1567/3778/3356"],
+["125588/1122499//1","114557/226/557"],
+["11456778/111679","156679/5/24457"],
+["12334557/13789//1","22557/17/11168"],
+["334567778/12799","2339/666/33457"],
+["3445/22234479//11","345579/289/267"],
+["445568/1233446//1","3469/11789/447"],
+["33399/123666778","2345667/1779/5"],
+["45777899/1145//11","2899/245679/39"],
+["1123778/457789//1","224/1122888/55"],
+["11233345/345789","23668/258/1566"],
+["33577/24466799//1","25678889/34/48"],
+["11234577/566688","2679/368/11355"],
+["23/34445666799//1","2788/2248889/8"],
+["/3356799/2466678","25589/4678/469"],
+["22345568/6777//11","2333468/27/134"],
+["5589/233567778//1","2239/99/256778"],
+["1116678/2345888","2678/389/44578"],
+["111445668//679/11","13558/1599/134"],
+["11235688/23346//1","233358/579/458"],
+["678/23446677888","8/2566779/4479"],
+["/22578899/33779/1","14569/3589/126"],
+["345667/12455677","25/577/1222257"],
+["1223334568/333//1","2458/579/11147"],
+["66678/336699/133","47888/35/13589"],
+["3466678899/89//11","5788/39/112489"],
+["233579/1222345//1","237/13558/1299"],
+["11447899/778899","778/12899/1388"],
+["2379/11123577//11","55/14478/34578"],
+["1224556/122288//1","335567/134/147"],
+["67788/123778899","5555789/578/47"],
+["113446/1144667//1","334688/15789/5"],
+["1255566789/4557","1478/235599/55"],
+["1112345777/566//1","159/23477/1168"],
+["233344479/46778","122348/1/13456"],
+["13444589/1113//11","23679/36/12247"],
+["3467799/345677//1","125/13378/2478"],
+["666/11233478999","6/1349/1289999"],
+["456/112355778//11","237/266999/169"],
+["2456678889/445//1","11455669/56/34"],
+["33556778/345678","66679/169/5689"],
+["44556778/35599//1","1116/4467/2678"],
+["2345677/1344699","69/37799/23679"],
+["67889/11123445//1","14577/2267/169"],
+["123456677/12267","35588/12289/25"],
+["1222345788/23//11","2588/479/13669"],
+["122345588/1146//1","23/33446799/19"],
+["12356788/667889","178/147789/134"],
+["2244789/24468//11","13679/1778/448"],
+["112347788/1288//1","5669/11339/249"],
+["678/12223344488","34588/1146/123"],
+["3446677/355778//1","11348/45799/55"],
+["11122334588/788","35/36779/22345"],
+["123356789/2444//1","2455699/126/38"],
+["455688999/45588","378/3667/25666"],
+["567899/355566//11","57/1236688/356"],
+["33688/12344689//1","55568/125/1369"],
+["23344555799/456","2568/122234/48"],
+["44678/1235/446/11","23/3/124588899"],
+["1222578/566779//1","333778/12/6789"],
+["34456789/123555","3668/33577/699"],
+["355788/1122577//1","138/1334677/19"],
+["22268/123457789","36/123334456/4"],
+["112334555/1299//1","222347/28/1278"],
+["4455688/1224556","17/156669/1129"],
+["23577/2223345//11","4799/5566/2268"],
+["122344688/3467//1","1257789/12/279"],
+["55789/134567888","35568/35678/45"],
+["3566/33556788//11","245668/3459/23"],
+["122234889/1378//1","1677/1244/1135"],
+["44/122345567789","25/344466/5589"],
+["3366899/223799//1","13588/12449/57"],
+["2366889/1233455","125568/567/199"],
+["345567778/1366//1","69/344778/1189"],
+["3445689/3334789","25578/1269/169"],
+["222344/357889//11","146/13/1335589"],
+["1366/223667899//1","149/23789/2355"],
+["233344999/44789","1279/3567/3479"],
+["2225679/13477//11","45566799/4789"],
+["33899/24678889//1","3678/37789/568"],
+["123678/33466678","35899/245/1388"],
+["4477889/115568//1","499/12999/1255"],
+["1135/1133445567","13/1126779/129"],
+["12333445/22278//1","235667/1/16788"],
+["224778999/11168","2779/377/26679"],
+["456688/455567//11","33/3577799/234"],
+["2266889/566678//1","35678/146/1358"],
+["444666777/35678","11227/8/134488"],
+["22268/2456778//11","34488/226/1449"],
+["12226788/44667//1","4669/34799/589"],
+["234567/22246678","1125789/1347/7"],
+["44699/55667/799/1","44677/4699/339"],
+["123/13779/233456","11789/89/23345"],
+["112345667/8889//1","16677/66/23456"],
+["35577/344556668","344477/27/3677"],
+["34555799/3567//11","1112228/58/247"],
+["113345667/1145//1","226/1246/18889"],
+["1223345567/4456","14445/2688/138"],
+["12678/11/35577/11","239/1239/13567"],
+["3599/345566889//1","255/133468/778"],
+["445667999/22567","155589//556788"],
+["1122677/224778//1","11444669/168/4"],
+["2334556/1134556","2344788/3/1236"],
+["2477/334555667//1","69/114567779/7"],
+["3379/1233357999","226/2667/13679"],
+["123/133688999//11","12569/2278/689"],
+["13/334/12234445/1","2257/56/577779"],
+["116788/11556677","12467/3468/278"],
+["2288/12335677//11","1/367789/46789"],
+["124568/4456668//1","115678999/49/3"],
+["122345999/23499","45566668/45/17"],
+["22/114488/22457/1","26788/1338/334"],
+["224666/11456788","12358/17/13588"],
+["2278/556778999//1","47/1466779/178"],
+["2234555/1137789","157/1579/24448"],
+["34445668/1134//11","4889/12478/228"],
+["112566789/2246//1","125/158/346678"],
+["11134566799/666","1223577/155/79"],
+["1333567/12577//11","45678/23447/77"],
+["247899/2456779//1","1234558/3689/3"],
+["45556699/456999","144778/778/567"],
+["1122566899/224//1","5/11569/223678"],
+["12677899/456788","345599/7789/17"]]];
+if(typeof module!=='undefined') module.exports=Challenges;
+
+const Lessons = (() => {
+  // A lesson and its explanation always undergo the same suit permutation and reflection.
+  const bank = [
+    ['2349/34566/2378/1','先找孤张','9万离别的万子太远。留着23条和78条，哪边先凑成顺子，红中就去补另一边。'],
+    ['234567/33789/245','两头都能接','留45条，摸3条或6条都能成顺子。要是留24条，就只能靠3条或红中来补。'],
+    ['112288/3377/5699','认出七对','已经有六对了！56条看着能连起来，拆开却能直接听七对。留下哪张，就等那张或红中。'],
+    ['12359/456/2278/11','红中别急着定','5万在中间，比9万更容易搭上新牌。两张红中可以一起帮它凑顺子，也可以分一张给78条。'],
+    ['23456/12377/5689','多留一条路','23456万能接1万、4万、7万。留56条还能接4条和7条，比留89条多一头。'],
+    ['12389/34566/2349','保住现成的组','89万虽然只等7万或红中，但已经搭上了。9条离234条太远，先放掉它。'],
+    ['23489/45677/235/1','两面胜过夹张','留下23条能接1条或4条，留下35条只接4条。红中可以等摸完牌再决定补哪边。'],
+    ['1111/3355/226899','四张算两对','没开杠的四张1万可以算两对。这手已经有六对，6条和8条留一张等配对就行。'],
+    ['122345/567/3378/1','顺子可以重排','打掉多出的一张2万，12345万就能灵活拆成两组。3万、6万都能帮忙，红中还能照顾78条。'],
+    ['111789/2389/4479','保留两面','23筒能接1筒和4筒。89筒只差7筒，79条只差8条，这两搭拆哪一搭都行。'],
+    ['2349/34566/46789','看清缺口','留住46条，摸5条就能补成顺子。9万和234万接不上，先打它就能听牌。'],
+    ['234567/2245/558/1','对子也能变刻子','留下22筒、55条和45筒。摸到3筒或6筒能接顺子，摸2筒或5条也能变刻子，红中补另一组。'],
+    ['112288/3377/569/1','红中凑七对','已经有五对了。三张单牌里留两张，摸到其中任意一张，红中就能和另一张凑成最后一对。'],
+    ['123467/2367/22/11','拆开四连张','1234万去掉任一头，剩下三张刚好成顺子。两张红中可以帮另外三搭里的任意两搭。'],
+    ['233456/33678/235','先留两头','23条能接1条和4条，35条只能接4条。万子里多出的3万还有用，先别急着拆。'],
+    ['2349/34566/23678','先留一对将','66筒正好做将。留23条，摸1条、4条或红中就能胡，不用拆开现成的对子。'],
+    ['23456/12377/568/1','五连张的好处','23456万能接1万、4万或7万。条子留下56条，两边都能接，红中可以补任一边。'],
+    ['113388/227/569/11','两张红中凑七对','已经有四对。四张单牌留三张，只要摸到其中一张配对，两张红中就能各补一对。'],
+    ['2349/44567/2347/1','让红中帮中张','9万在边上，7条能搭的牌更多。留下7条，摸到5条到9条中的任意一张，都能和红中凑一组。'],
+    ['234678/3356/2479','别拆好搭子','56筒能接4筒或7筒，24条和79条都只缺中间一张。拆条子中的任一搭，保住56筒。']
+  ];
+  const harder=typeof module!=='undefined'?require('./challenges.js'):Challenges;
+  const banks=[bank,...harder];
+  const levels=['入门','进阶','高手'];
+  const counts=banks.map(rows=>rows.length);
+  const starts=[0];
+  for(const rows of banks)starts.push(starts.at(-1)+rows.length*48);
+  const levelOf=id=>starts.findIndex(start=>start>id)-1;
+  // Shuffle base rows without replacement. Pick one of 48 views per row.
+  function shuffle(level,skip=0){
+    const n=counts[level];
+    const deck=Array.from({length:n-skip},(_,i)=>starts[level]+skip+i+n*Math.floor(Math.random()*48));
+    for(let i=deck.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [deck[i],deck[j]]=[deck[j],deck[i]];
+    }
+    return deck;
+  }
+  // Old expert IDs used a stride of 100 between views. Migrate every occurrence,
+  // including the session behind an open mistake review and paused difficulty tabs.
+  function upgrade(save){
+    if(save.deck)return;
+    const convert=id=>{
+      const offset=id-starts[2];
+      return offset<0?id:starts[2]+offset%100+Math.floor(offset/100)*counts[2];
+    };
+    const expert=save.paused[2]||save;
+    save.deck=shuffle(2,expert.start>=starts[2]?(expert.start-starts[2])%100+5:0);
+    for(const session of [save,...Object.values(save.paused),...(save.saved?[save.saved]:[])]){
+      if(session.start!==undefined)session.start=convert(session.start);
+      session.batch=session.batch.map(convert);
+    }
+    save.misses=save.misses.map(convert);
+  }
+  const orders = ['012','120','201','021','210','102'];
+  function make(id) {
+    const level=levelOf(id), rows=banks[level], offset=id-starts[level];
+    const [code,second,reason]=rows[offset%rows.length];
+    const cycle=Math.floor(offset/rows.length), order=orders[cycle%6], flip=Math.floor(cycle/6)%8;
+    const rank=(s,n)=> (flip & (1<<s)) ? 10-n : +n;
+    const transform=code=>Mahjong.parse(code).map(t=>{
+      const s=Math.floor(t/9);
+      return s===3 ? 27 : 9*order[s]+rank(s,t%9+1)-1;
+    }).sort((a,b)=>a-b);
+    const hand=transform(code), river=level===2?transform(second):[];
+    if(level){
+      const options=Mahjong.analyze(hand,river), [best,next]=options;
+      const raw=river.length?Mahjong.analyze(hand):options;
+      const before=raw.find(o=>o.tile===best.tile);
+      const title=!before.best?'牌河改变了选择':best.left===2?'摸哪张能听牌':best.draws.length<=next.draws.length?'数张数，别只数种类':'多留几张胡牌机会';
+      const describe=o=>`打${Mahjong.name(o.tile)}有 ${o.total} 张`;
+      const text=!before.best
+        ? `只看手牌，${describe(raw[0])}，${describe(before)}。扣掉牌河里已出的牌，打${Mahjong.name(raw[0].tile)}只剩 ${options.find(o=>o.tile===raw[0].tile).total} 张，${describe(best)}，反而更好。`
+        : `有 ${options.filter(o=>o.left===best.left).length} 种打法${best.left===1?'能直接听牌':'最快再摸两张就能胡'}。${describe(best)}${best.left===1?'能胡的牌':'能让你听牌的进张'}，比打${Mahjong.name(next.tile)}多 ${best.total-next.total} 张。`;
+      return {id,level,hand,river,title,text,options,reversed:!before.best};
+    }
+    const text=reason.replace(/(\d*)(万|筒|条)/g,(_,digits,suit)=>{
+      const s='万筒条'.indexOf(suit);
+      return [...digits].map(n=>rank(s,n)).sort().map(n=>'〇一二三四五六七八九'[n]).join('')+'万筒条'[order[s]];
+    });
+    return {id,level,hand,river,title:second,text,options:Mahjong.analyze(hand)};
+  }
+  return {make, levels, starts, counts, shuffle, upgrade, levelOf, size:starts.at(-1)};
+})();
+if (typeof module!=='undefined') module.exports=Lessons;
+
+// Shared by the portable page and the LAN save service.
+const Progress=(()=>{
+  const L=typeof module!=='undefined'?require('./lessons.js'):Lessons;
+  const validId=id=>Number.isInteger(id)&&id>=0&&id<L.size;
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const ids=list=>Array.isArray(list)&&list.every(validId);
+  function validBatch(s){
+    return object(s)&&ids(s.batch)&&s.batch.length>0&&s.batch.length<=5&&
+      Array.isArray(s.answers)&&s.answers.length<=s.batch.length&&
+      s.answers.every(a=>object(a)&&Number.isInteger(a.t)&&a.t>=0&&a.t<27&&typeof a.correct==='boolean');
+  }
+  function validRound(s,level){
+    const batch=s.review?s.saved?.batch:s.batch;
+    if(!validBatch(s)||s.review&&!validBatch(s.saved)||batch.length!==5||s.start!==batch[0]||
+      !ids(s.deck)||s.deck.length%5!==0)return false;
+    const round=batch.concat(s.deck);
+    return round.every(id=>L.levelOf(id)===level)&&
+      new Set(round.map(id=>id%L.counts[level])).size===round.length;
+  }
+  function valid(s){
+    if(!object(s)||s.format!==2||!validId(s.start)||!object(s.paused)||typeof s.review!=='boolean'||
+      !ids(s.misses)||new Set(s.misses).size!==s.misses.length)return false;
+    const active=L.levelOf(s.start);
+    return validRound(s,active)&&Object.entries(s.paused).every(([key,p])=>
+      ['0','1','2'].includes(key)&&+key!==active&&object(p)&&!p.review&&validRound(p,+key));
+  }
+  function deal(level,deck){
+    if(!deck?.length)deck=L.shuffle(level);
+    const batch=deck.splice(0,5);
+    return {start:batch[0],batch,answers:[],deck};
+  }
+  const fresh=()=>({format:2,...deal(2),misses:[],review:false,paused:{}});
+  function restore(s){
+    if(s.format===undefined){
+      // Older saves had no per-level decks. A save without paused sessions
+      // also needs a fresh expert session around the one saved session.
+      const hadPaused=object(s.paused);
+      s.paused??={};
+      s.review??=false;
+      if(s.deck===undefined)L.upgrade(s);
+      const expertDeck=s.deck;
+      if(!hadPaused){
+        const normal=s.review?s.saved:s;
+        const level=L.levelOf(normal.start);
+        const nextBase=(normal.start-L.starts[level])%L.counts[level]+5;
+        const deck=level===2?expertDeck:nextBase<L.counts[level]?L.shuffle(level,nextBase):[];
+        if(s.review){
+          s.start=normal.start;s.deck=deck;s.saved.deck=deck;
+        }else if(level!==2){
+          s.paused[level]={start:normal.start,batch:normal.batch,answers:normal.answers,deck};
+          Object.assign(s,Progress.deal(2,expertDeck));
+        }
+      }else{
+        for(const session of [s,...Object.values(s.paused)]){
+          const level=L.levelOf(session.start);
+          const nextBase=(session.start-L.starts[level])%L.counts[level]+5;
+          session.deck=level===2?expertDeck:nextBase<L.counts[level]?L.shuffle(level,nextBase):[];
+          if(session.review)session.saved.deck=session.deck;
+        }
+      }
+      s.format=2;
+    }
+    if(!valid(s))throw Error('Invalid practice progress');
+    return s;
+  }
+  return {valid,deal,fresh,restore};
+})();
+if(typeof module!=='undefined')module.exports=Progress;
+
+// The same shape tests curate the bank and explain the actual, transformed hand.
+const Coach = (() => {
+  const M=typeof module!=='undefined'?require('./engine.js'):Mahjong;
+  const {RED,name,count}=M;
+  function shapes(hand){
+    const c=count(hand), result=[];
+    for(let t=0;t<RED;t++){
+      if(!c[t])continue;
+      const add=(kind,tiles)=>result.push({kind,tiles});
+      const rank=t%9;
+      if(rank<8 && c[t+1]){
+        const pair=[t,t+1];
+        if(rank===0||rank===7)add('edge',pair);else add('open',pair);
+        if(c[t]>=3||c[t+1]>=3)add('triple',pair);
+        if(rank<=6 && c[t+2]){
+          const run=[...pair,t+2];
+          if(run.some(x=>c[x]>=2))add('compound',run);
+          if(rank<=5 && c[t+3]){
+            add('four',[...run,t+3]);
+            if(rank<=4 && c[t+4])add('five',[...run,t+3,t+4]);
+          }
+        }
+      }
+      if(rank<=6 && !c[t+1] && c[t+2])add('gap',[t,t+2]);
+    }
+    return result;
+  }
+  const only=(a,b)=>a.draws.filter(d=>!b.draws.some(x=>x.tile===d.tile));
+  function relevant(patterns,a,b){
+    const focus=new Set([a.tile,b.tile,...only(a,b).map(d=>d.tile),...only(b,a).map(d=>d.tile)]);
+    return patterns.filter(p=>p.tiles.some(t=>focus.has(t)));
+  }
+  function seven(hand,o){
+    if(o.left!==1)return false;
+    const c=count(hand);c[o.tile]--;
+    const singles=c.slice(0,RED).filter(n=>n%2).length;
+    return o.draws.some(({tile})=>tile===RED?singles<=c[RED]+1:singles+(c[tile]%2?-1:1)<=c[RED]);
+  }
+  const sayings={
+    five:'五连先看中间，再看两头能不能接。',
+    four:'四连拆一头，剩下三张成顺子。',
+    compound:'对子夹在顺里，做将、拆顺都试试。',
+    triple:'刻子旁边有连张，抽一张再看顺子。',
+    gap:'隔一张，找中间；先看缺口还剩几张。',
+    edge:'一二等三，八九等七，边上少一头。',
+    open:'两面先看两头，哪头见得多就少算几张。',
+    seven:'对子多，先数对；七对、普通胡都看一遍。',
+    red:'一张红中别定死，先试补顺，再试配将。',
+    double:'双中先分开试，再看合起来能不能做将。',
+    river:'先看手牌谁占优，再看牌河扣了谁。',
+    fewer:'别数几种，数剩几张。',
+    cancel:'同样快，共同的不算，只比不同的。',
+    step:'还差两步，先找摸什么能听牌。'
+  };
+  function hint(q){
+    const [a,b]=q.options, c=count(q.hand), patterns=relevant(shapes(q.hand),a,b);
+    const find=kind=>patterns.find(p=>p.kind===kind);
+    const choices=[];
+    if(seven(q.hand,a)||seven(q.hand,b))choices.push('seven');
+    for(const k of ['five','compound','triple','four'])if(find(k))choices.push(k);
+    if(c[RED])choices.push(c[RED]===2?'double':'red');
+    if(q.reversed)choices.push('river');
+    if(a.draws.length<b.draws.length)choices.push('fewer');
+    for(const k of ['open','gap','edge'])if(find(k))choices.push(k);
+    choices.push(a.left===2?'step':'cancel');
+    const kind=choices[0]==='seven'?'seven':choices[q.id%choices.length];
+    const p=find(kind);
+    let clue;
+    if(p){
+      const [t,u]=p.tiles;
+      const run=p.tiles.map(x=>x%9+1).join('')+'万筒条'[Math.floor(t/9)];
+      const ends=[t-1,p.tiles.at(-1)+1].filter(x=>Math.floor(x/9)===Math.floor(t/9));
+      if(kind==='five')clue=`把 ${run} 单独看，试着接${[...ends,t+2].sort((x,y)=>x-y).map(name).join('、')}，能拆成两组顺子。`;
+      if(kind==='four')clue=`看 ${run}，分别盖住第一张和最后一张，看看余下的牌怎么搭。`;
+      if(kind==='compound')clue=`看 ${run}，${name(p.tiles.find(x=>c[x]>=2))}有重复，试试把其中一张挪去凑顺子。`;
+      if(kind==='triple')clue=`先把三张${name(c[t]>=3?t:u)}拆成一对和一张，看看那张能跟谁连。`;
+      if(kind==='gap')clue=`看 ${run}，中间缺${name(t+1)}，数数手上和牌河见了几张。`;
+      if(kind==='edge'||kind==='open')clue=`只看 ${run}，接${ends.map(name).join('或')}能成顺子。再扣掉看得见的牌。`;
+    }else if(kind==='seven'){
+      const pairs=c.slice(0,RED).reduce((n,x)=>n+(x>>1),0);
+      clue=`不算红中，手里有 ${pairs} 对。分别试打这两张，看看还缺几对。`;
+    }else if(kind==='red'||kind==='double'){
+      const e=M.examples(q.hand).find(x=>x.kind==='顺子');
+      clue=e?`试让红中当${name(e.as)}，凑${e.tiles.map(x=>name(x===RED?e.as:x)).join('、')}。再试把红中留给别处。`:'把红中分别配给两张单牌做将，看看余下的牌怎么搭。';
+    }else{
+      const river=new Set(q.river);
+      const key=[...only(a,b),...only(b,a)].map(d=>d.tile).filter(t=>river.has(t)).sort((x,y)=>x-y);
+      clue=key.length?`重点看牌河里的${key.map(name).join('、')}。想一想，每种牌该从哪边扣？`:'两边都能用的进张先划掉，只数各自多出来的牌。';
+    }
+    const pair=[a.tile,b.tile].sort((x,y)=>x-y);
+    return {kind,pair,saying:sayings[kind],clue:`打${pair.map(name).join('或打')}${a.left===1?'都能听牌':'都还差两步'}。${clue}`};
+  }
+  // Equal unseen counts can cancel even when the tile names differ.
+  function contrast(a,b){
+    const common=a.draws.filter(d=>b.draws.some(x=>x.tile===d.tile));
+    const right=only(b,a), left=[], equal=[];
+    for(const d of only(a,b)){
+      const i=right.findIndex(x=>x.n===d.n);
+      if(i<0)left.push(d);else equal.push([d,right.splice(i,1)[0]]);
+    }
+    return {common,equal,left,right};
+  }
+  function route(q,best){
+    const hand=q.hand.slice(), draw=best.draws.find(d=>d.tile!==RED)||best.draws[0];
+    hand.splice(hand.indexOf(best.tile),1,draw.tile);
+    let prefix=`打${name(best.tile)}，摸${name(draw.tile)}`;
+    if(best.left===2){
+      const [next]=M.analyze(hand,[...q.river,best.tile]);
+      const win=next.draws.find(d=>d.tile!==RED)||next.draws[0];
+      prefix+=`后打${name(next.tile)}就能听，再摸${name(win.tile)}`;
+      hand.splice(hand.indexOf(next.tile),1,win.tile);
+    }
+    const groups=M.layout(hand);
+    const parts=groups.map(g=>{
+      if(g[0].as===RED)return '红中'.repeat(g.length);
+      const ranks=g.map(x=>x.tile===RED?`中作${x.as%9+1}`:x.tile%9+1);
+      return ranks.map(r=>typeof r==='number'?r:`（${r}）`).join('')+'万筒条'[Math.floor(g[0].as/9)];
+    });
+    return `${prefix}，就能凑成${groups.length===7?'七对':'四组加一对将'}：${parts.join(' · ')}。`;
+  }
+  return {shapes,relevant,seven,hint,contrast,route};
+})();
+if(typeof module!=='undefined')module.exports=Coach;
+
+const Art = (() => {
+  const icons = {
+    book:'<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/>',
+    notes:'<path d="M6 3h13a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 17h16M9 3v9l3-2 3 2V3"/>',
+    next:'<path d="M4 12h16m-7-7 7 7-7 7"/>',
+    back:'<path d="M20 12H4m7-7-7 7 7 7"/>',
+    close:'<path d="M6 6l12 12M6 18 18 6"/>',
+    check:'<path d="m4 12 5 5L20 6"/>',
+    repeat:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+    light:'<path d="M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9Zm1 3h4m-2-3v-6L10 10m2 2 2-2"/>',
+    shuffle:'<path d="M3 6h2c7 0 7 12 14 12h2m-4-4 4 4-4 4M3 18c3 0 5-1 7-4m4-6c2-2 3-2 7-2m-4-4 4 4-4 4"/>',
+    star:'<path d="m12 2 3 6.2 7 .9-5 4.9 1.2 7-6.2-3.4L5.8 21 7 14 2 9.1l7-.9z"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
+    chevron:'<path d="m9 6 6 6-6 6"/>'
+  };
+  const icon = k=>`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`;
+  const red='#bd2726', green='#087058', blue='#123a63', ink='#172e3b';
+  const numerals=[
+    'M7 17 Q10 18 15 17 L38 14 Q45 13 48 18 L45 20 Q30 19 13 22 Q9 22 7 17',
+    'M14 10 Q22 10 34 7 Q40 7 40 11 Q31 14 18 14 Z M7 24 Q25 22 40 20 Q47 20 48 25 Q29 24 13 28 Z',
+    'M12 6Q20 7 35 4Q39 4 41 8Q35 10 16 10Z M16 15L33 13Q40 14 37 17L19 19Z M6 25L41 22Q46 22 48 27Q24 26 11 29Z',
+    'M6 9L11 10L42 6L48 9L43 27L38 29L37 26L15 28L12 30Z M14 13L15 24L38 22L40 10L34 11L34 16L38 19Q28 23 29 16L29 11L25 12Q25 20 16 23Q20 17 19 13Z',
+    'M11 7L39 4L43 8L29 10L27 14L37 12L42 15L38 23L45 22L49 27Q24 26 9 29L5 25L18 24L21 18L15 19L12 15L21 14L22 10L16 11Z M26 17L23 24L32 23L34 16Z',
+    'M23 2Q36 4 29 11L22 6Z M7 12L40 9Q45 9 47 14L11 17Z M18 18L25 20Q20 27 8 29Z M32 18Q46 20 44 29Q39 31 32 18',
+    'M5 16L20 13L19 4L27 6L26 12L42 8L47 12L26 16L26 22Q27 26 39 23L43 17L45 26Q40 31 24 29Q20 27 20 23L20 17L10 21Z',
+    'M16 9L23 13Q17 26 5 29Q15 17 16 9 M27 6L33 6Q38 17 50 25L41 28Q33 25 27 6',
+    'M19 3L27 5L26 11L36 9L42 12L37 23Q38 26 44 23L47 17L49 27Q41 31 33 28Q29 25 35 14L25 16Q20 27 6 30Q16 21 18 17L11 18L7 14L19 12Z'
+  ];
+  const wan=`<g fill="none" stroke="${red}" stroke-linejoin="round" stroke-width="3.2"><path d="M9 37L43 35M18 32l1 9M34 31l-1 9M15 42l22-1-1 11-20 1zM16 48l20-2M27 41l-1 22M11 68l-1-11 33-2-3 14-5-2M16 63l18-2m-3-3 4 6"/></g>`;
+  function pip(x,y,r,color) {
+    return `<g transform="translate(${x} ${y}) scale(${r/10})"><circle r="10" fill="${color}"/><circle r="6.6" stroke="#fffae9" stroke-width="1.3" fill="none"/><circle r="3" fill="#fffae9"/><circle r="1.45" fill="${color}"/></g>`;
+  }
+  function dot(n) {
+    if(n===1) return pip(27,36,21,green)+Array.from({length:10},(_,i)=>`<circle cx="27" cy="19" r="1.6" fill="ivory" transform="rotate(${i*36} 27 36)"/>`).join('')+pip(27,36,10,red);
+    if(n===2) return pip(27,21,12,blue)+pip(27,51,12,green);
+    if(n===3) return pip(13,15,9.5,blue)+pip(27,36,9.5,red)+pip(41,57,9.5,green);
+    if(n<=5) return pip(15,17,10,green)+pip(39,17,10,blue)+pip(15,55,10,blue)+pip(39,55,10,green)+(n===5 ? pip(27,36,10,red) : '');
+    const rows = {6:[[green,green],[red,red],[red,red]],7:[[green,green,green],[red,red],[red,red]],8:Array(4).fill([blue,blue]),9:[[green,green,green],[red,red,red],[blue,blue,blue]]}[n];
+    return rows.map((row,i)=>row.map((color,j)=>pip(row.length===3?11+j*16:16+j*22, n===8?12+i*16:15+i*21+(n===7&&i===0?(j-1)*7:0),n===6?9.7:7.55,color)).join('')).join('');
+  }
+  function stick(x,y,h,color,angle=0) {
+    return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${h/24})" fill="${color}"><rect x="-4" y="-11" width="8" height="22" rx="3"/><path d="M-5-11Q0-14 5-11V-8L-5-8ZM-5-2H5V2H-5ZM-5 8H5V11Q0 14-5 11Z"/><path stroke="ivory" stroke-width="1.25" d="M-1-8v6m0 4v6"/></g>`;
+  }
+  function bamboo(n){
+    if(n===1) return `<path fill="${green}" d="M24 23Q22 6 43 13L50 17L42 18Q31 18 39 29Q48 45 23 49L5 65L16 44Q4 27 24 23Z"/><path d="M8 58Q35 31 22 27L10 36Q17 57 31 36L14 61" stroke="${blue}" stroke-width="3" fill="none"/><circle cx="36" cy="14" r="2" fill="white"/><path fill="${red}" d="M28 12L21 4L37 10M24 50L29 59H40L31 55Z"/>`;
+    if(n===2) return stick(27,20,27,blue)+stick(27,52,27,green);
+    if(n===3) return stick(27,20,26,blue)+stick(15,50,26,green)+stick(39,50,26,green);
+    if(n===8) return [0,1].map(i=>[0,1,2,3].map(j=>stick(9+j*12,21+30*i,23,j===1||j===2?blue:green,(j%2?-1:1)*(i?-1:1)*16)).join('')).join('');
+    const cols = n<=5 ? 2:3, rows = n===9?3:2;
+    let svg = n===5? stick(27,36,21,red) : n===7 ? stick(27,15,18,red) : '';
+    for(let i=0; i<rows; i++) for(let j=0; j<cols; j++) svg+=stick(cols===2?13+j*28:11+j*16,n===7?36+i*21:n===9?15+i*21:20+i*32,n===7||n===9?18:26, n===9&&j===1?red : i===0&&n!==5?blue:green);
+    return svg;
+  }
+  const faces=Array.from({length:28},(_,t)=>{
+    const n=t%9+1;
+    const design=t===27 ? `<path fill="#d12e26" fill-rule="evenodd" d="M6 20L12 22L47 19L45 49L39 51L39 47L14 49L14 52L8 51Z M14 27L14 43L39 41L40 25Z M23 7L32 9L30 61L26 67L23 58Z" style="fill-rule:nonzero"/>` : t<9 ? `<path fill="${ink}" fill-rule="evenodd" d="${numerals[n-1]}"/>${wan}`:t<18?dot(n):bamboo(n);
+    return `<svg class="face" aria-hidden="true" viewBox="0 0 54 72">${design}</svg>`;
+  });
+  const tile=t=>`<span class="tile">${faces[t]}</span>`;
+  return {tile,icon};
+})();
+
+// A layered ink landscape at the edges of the table, drawn once per viewport size.
+function paintLandscape() {
+  const canvas=document.getElementById('landscape');
+  const w=canvas.clientWidth,h=canvas.clientHeight, d=Math.min(devicePixelRatio||1,2);
+  canvas.width=w*d; canvas.height=h*d;
+  const ctx=canvas.getContext('2d'); ctx.scale(d,d);
+  let seed=568;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  function path(points,color,stroke=false,line=1) {
+    ctx.beginPath(); points.forEach(([x,y],i)=>i ? ctx.lineTo(x,y):ctx.moveTo(x,y));
+    if(stroke) {ctx.strokeStyle=color;ctx.lineWidth=line;ctx.stroke();}
+    else {ctx.fillStyle=color;ctx.fill();}
+  }
+  const mobile=w<700;
+  const base=Math.min(h*.75,mobile?480:660), unit=Math.min(w/1300,base/600);
+  // Distant sun, hazy gold.
+  const x=w*.831, y=base*.35, r=Math.max(24,unit*47);
+  const glow=ctx.createRadialGradient(x,y,0,x,y,3*r);
+  glow.addColorStop(0,'#fdd99524');glow.addColorStop(1,'#ffcf9000');
+  ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  const sun=ctx.createLinearGradient(0,y-r,0,y+r);
+  sun.addColorStop(0,'#ffe0a45e');sun.addColorStop(1,'#ffdb9611');ctx.fillStyle=sun;ctx.fill();
+  for(let i=0;i<8;i++){
+    const px=(.095+random()*.14)*w,py=(.23+random()*.13)*base,s=unit*(4+random()*7);
+    path([[px-s,py-3*unit],[px,py],[px+s*.67,py-s*.61],[px,py+2*unit]],'#eed4a780');
+  }
+  function pine(x,y,s,color){
+    path([[x-s*.03,y],[x,y-s],[x+s*.03,y]],color);
+    for(let j=0;j<7;j++){
+      const a=y-s*(.99-j*.112), b=s*(.08+j*.03);
+      path([[x,a],[x-b,a+s*.2],[x,a+s*.15],[x+b*.77,a+s*.19]],color);
+    }
+  }
+  function pagoda(x,y,s,col){
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+    for(let j=0;j<4;j++){
+      const a=-20-j*17,b=27-j*3;
+      ctx.fillStyle=col;ctx.fillRect(-b*.5,a,b,22);
+      path([[-b*1.26,a-7],[-b*.93,a-5],[-b*.5,a-10],[0,a-20],[b*.52,a-10],[b*.96,a-5],[b*1.26,a-7],[b*.89,a],[0,a+3],[-b*.89,a]],col);
+      for(let k=-1;k<2;k++){ctx.fillStyle='#e8d29844';ctx.fillRect(k*b*.31-1.8,a+4,3.6,5);}
+    }
+    path([[-2,-88],[0,-108],[2,-88]],col);ctx.restore();
+  }
+  const layers=[
+    [[0,.35],[.08,.45],[.14,.37],[.17,.44],[.23,.39],[.34,.58],[.5,.75],[.7,.55],[.78,.4],[.81,.47],[.9,.32],[.95,.4],[1,.25]],
+    [[0,.5],[.07,.39],[.16,.58],[.21,.52],[.29,.66],[.5,.78],[.73,.64],[.84,.45],[.88,.5],[.94,.38],[1,.43]],
+    [[0,.39],[.08,.49],[.12,.6],[.2,.62],[.3,.76],[.5,.85],[.72,.7],[.85,.58],[.918,.51],[.94,.52],[1,.4]],
+    [[0,.54],[.07,.61],[.16,.74],[.4,.84],[.61,.88],[.86,.77],[.94,.63],[1,.58]]
+  ];
+  layers.forEach((points,index)=>{
+    const color=['#96c5ae2b','#59978c6b','#103f3df0','#062d2f'][index];
+    const ridge=[];
+    function split(x,y,X,Y,noise) {
+      if (X-x<2) {ridge.push([x,y]);return;}
+      const mx=(x+X)/2,my=(y+Y)/2+(random()-.5)*noise;
+      split(x,y,mx,my,noise*.59);split(mx,my,X,Y,noise*.59);
+    }
+    for(let j=1;j<points.length;j++){
+      const [a,b]=points[j-1],[A,B]=points[j];
+      split(w*a,base*b,w*A,base*B,Math.min(w*(A-a)*.44,base*.085));
+    }
+    ridge.push([w,points.at(-1)[1]*base]);
+    const g=ctx.createLinearGradient(0,base*.46,0,base*.86);
+    g.addColorStop(0,color);g.addColorStop(1,'#0d393900');
+    path([...ridge,[w,h],[0,h]],g);
+    if(index>=2)for(const [x,y] of ridge) if((x<w*.2 || x>w*.8)&&random()<.39)pine(x,y+2,(5+random()*23)*unit,color);
+    if(index===2)pagoda(.918*w,base*.516,unit*.84,'#103f3d');
+    if(index===0||index===3)path(ridge,'#edce8a32',true,.8);
+  });
+}
+let previousWidth=0;
+function repaint(){if(previousWidth!==innerWidth){previousWidth=innerWidth;paintLandscape();}}
+window.addEventListener('resize',repaint);repaint();
+
+const {icon,tile}=Art, {RED,name:tileName,analyze}=Mahjong;
+const $=selector=>document.querySelector(selector);
+const game=$('#game'), modal=$('dialog');
+const storageKey='hongzhong-practice-v1';
+const tips=[
+  '先找找有没有落单的牌。离同花色的牌越远，越难凑成顺子。',
+  '二三万能接一万、四万。要是只留一二万，就只能等三万或红中。',
+  '对子多时数一数，有六对就别忘了看七对。',
+  '红中不用急着定成哪张牌。等下一张摸进来，再看补哪里最合算。',
+  '同样快能听牌，优先留能接住更多张牌的打法。',
+  '算还有几张能胡，自己手里的牌和刚打出去的牌都要扣掉。'
+];
+let state, selected=-1, options, lesson, tipIndex=0;
+function setLevel(level){
+  const current=Lessons.levelOf(state.start);
+  if(state.review||current===level)return;
+  const {start,batch,answers,deck}=state;
+  state.paused[current]={start,batch,answers,deck};
+  Object.assign(state,state.paused[level]||Progress.deal(level));
+  delete state.paused[level];persist();render();
+}
+function levelTabs(){
+  if(state.review)return '';
+  return `<div class="levels" role="group" aria-label="练习难度">${Lessons.levels.map((label,i)=>`<button data-level="${i}" aria-pressed="${i===Lessons.levelOf(state.start)}">${label}</button>`).join('')}</div>`;
+}
+function riverView(q){
+  if(!q.river.length)return '';
+  const names=q.river.map(tileName).join('、');
+  return `<div class="river"><span>牌河 · 已打出</span><div class="riverTiles" role="img" aria-label="${names}" title="${names}">${q.river.map(tile).join('')}</div></div>`;
+}
+const countCorrect=()=>state.answers.filter(a=>a.correct).length;
+const btn=(key,text,cls='')=>`<button class="${cls}" data-do="${key}">${text}</button>`;
+const badge=()=>state.misses.length?`<b class="badge">${state.misses.length}</b>`:'';
+function nav(){
+  $('nav').innerHTML=btn('misses',icon('notes')+'错题本'+badge())+btn('rules',icon('book')+'玩法说明');
+}
+const logo=$('.logo'); logo.innerHTML=tile(RED);
+function showDialog(title,body){
+  $('#popup').innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2><button aria-label="关闭" data-do="close">${icon('close')}</button></div><div class="dialogBody">${body}</div>`;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+}
+function showRules(){
+  showDialog('玩法说明',`<h3>一组五题，先选再看</h3><p>摸完牌有 14 张。点一张万、筒或条，再点「确认出牌」。点红中可以看它在这手牌里能怎么配。选错的题会进错题本，重练答对后移除。</p>
+  <h3>三档难度</h3><p>入门练基本牌型。进阶要在多种同样快的打法里比较进张。高手还要看牌河，扣掉四家已打出的 12 张牌。牌河按花色整理，不能拿来组牌。每档单独保留练习进度，共用错题本；同一轮随机排列该档全部独立牌例，不重复花色或点数方向的变体。</p>
+  <h3>每档怎么练？</h3><p>入门 20 手、进阶 100 手、高手 500 手，每组五题。做完一轮再开始下一轮。重练本组和错题不消耗本轮的新题。高手练习还可按口诀看牌，卡住再点「再提示一步」：圈出的两种打法里有最佳选择，仍可自由选牌。看提示不扣分。答完先看差别，展开下方的出牌就能看完整进张。</p>
+  <h3>湖南红中麻将 · 112 张</h3><p>四个人打，万、筒、条各 36 张，加 4 张红中。能碰能杠、不能吃，普通胡只自摸。这里只练没碰没杠的手牌，不计分、不买马。</p>
+  <h3>怎么胡牌？</h3><p>普通胡要四组加一对将。三张同花色连号是顺子，三张一样是刻子，任意一对都能做将。七对也能胡，没开杠的四张相同牌算两对。红中可以变成任意牌，本练习始终保留红中。</p>
+  <h3>怎么判对错？</h3><p>先比最快还要摸几张才能胡，再比能让你离胡牌更近的牌（进张）有多少张。能直接听牌优先，同样好的打法都算对。</p><p>例如留二三万，能接一万、四万和红中。每种 4 张，减去手上、刚打出和牌河里的牌，就是未见张数。别人手里也可能有这些牌。</p><p>只看快听快胡，不算特殊胡法、得分或对手打法。</p>`);
+}
+function showRed(){
+  const data=Mahjong.examples(lesson.hand);
+  const groups=['顺子','刻子','将'].map(kind=>data.filter(x=>x.kind===kind));
+  const simple=groups[0].filter(e=>e.tiles.filter(t=>t!==RED).every(t=>!groups[0].some(f=>f.tiles.includes(t)&&lesson.hand.includes(f.as))));
+  const examples=[...new Set([...simple.slice(0,3),...groups.map(g=>g[0]),...groups.flat()].filter(Boolean))].slice(0,6);
+  showDialog('这张红中怎么用？',`<p>红中是赖子，能当任意一张牌。下面每行都是一种单独的配法，可以等摸进新牌再决定。</p>`+
+  examples.map(e=>`<div class="example"><div class="mini">${e.tiles.map(tile).join('')}</div><span>当${tileName(e.as)}</span><b>凑${e.kind}</b></div>`).join('')+
+  (lesson.hand.filter(t=>t===RED).length===2?'<p>两张红中也能直接配成一对将，或各补一组。</p>':'')+btn('close','继续选牌','primary wide'));
+}
+function showMisses(){
+  const ids=state.misses;
+  showDialog('错题本',ids.length?`<p>共 ${ids.length} 道，重练答对后自动移除。每次最多练 5 道，练完能回到当前进度。</p>`+
+    (state.review?btn('resume','回到原练习','secondary wide'):btn('review','重练错题 '+icon('repeat'),'primary wide'))+
+    ids.map(id=>{const q=Lessons.make(id);return `<div class="entry"><strong>${Lessons.levels[q.level]} · ${q.title}</strong><div class="mini">${q.hand.map(tile).join('')}</div>${riverView(q)}</div>`;}).join(''):
+    `<div class="empty">${icon('check')}<h3>目前没有错题</h3><p>答错的手牌会自动收在这里。</p></div>`);
+}
+function progress(index){
+  const total=state.batch.length;
+  return `<div class="progress"><div>${state.review?'错题重练':'第'} <strong>${index+1}</strong> / ${total} 题</div>
+  <div class="bars">${state.batch.map((_,i)=>`<i class="${i<index?(state.answers[i].correct?'pass':'fail'):i===index?'active':''}"></i>`).join('')}</div>
+  <div class="score">${icon('check')} 答对 <strong>${countCorrect()}</strong> 题</div></div>`;
+}
+function drawHand(){
+  return `<div class="hand" aria-label="你的手牌">${lesson.hand.map((t,i)=>`<button class="piece" data-index="${i}" aria-label="${tileName(t)}${t===RED?'，查看配法':''}" ${t===RED?'':'aria-pressed="false"'}>${tile(t)}<span>${tileName(t)}</span></button>`).join('')}</div>`;
+}
+function showTip(){
+  $('.tip').innerHTML=`${icon('light')}<div><b>牌桌小窍门</b><span>${tips[tipIndex]}</span></div><button aria-label="换一条窍门" data-do="tip">${icon('repeat')}</button>`;
+}
+function expertTip(){
+  return `<div class="coach"><strong>${icon('light')}${Coach.hint(lesson).saying}</strong>${btn('hint','再提示一步','hintBtn')}</div><div class="clue" aria-live="polite"></div>`;
+}
+function toggleHint(){
+  const clue=$('.clue'), on=!clue.textContent;
+  const {pair,clue:text}=Coach.hint(lesson);
+  clue.textContent=on?text:'';
+  $('[data-do=hint]').textContent=on?'收起提示':'再提示一步';
+  document.querySelectorAll('.piece').forEach((b,i)=>{
+    // Duplicate copies are equivalent: mark a single representative per discard.
+    const t=lesson.hand[i], marked=on&&pair.includes(t)&&lesson.hand.indexOf(t)===i;
+    b.classList.toggle('candidate',marked);
+    if(pair.includes(t))b.setAttribute('aria-label',tileName(t)+(marked?'，候选出牌':''));
+  });
+}
+function render(){
+  modal.close();nav();selected=-1;
+  const index=state.answers.length;
+  if (index===state.batch.length) return summary();
+  lesson=Lessons.make(state.batch[index]);options=lesson.options;
+  tipIndex=index%tips.length;
+  game.className='practice';
+  const instruction=['选一张牌打出，尽快听牌或胡牌','同样快能胡，哪种打法进张最多？'][lesson.level];
+  game.innerHTML=`${levelTabs()}${progress(index)}<section class="question"><h1>这手牌，打哪张？</h1>${lesson.level===2?expertTip():`<p>${instruction}</p>`}</section>${riverView(lesson)}
+    ${drawHand()}<div id="actions"><div class="cue" aria-live="polite"></div>${btn('submit','确认出牌 '+icon('next'),'primary')}</div>
+    ${lesson.level===0?'<aside class="tip"></aside>':''}${state.review?btn('resume','返回原练习','link'):''}`;
+  updateSelection();if(lesson.level===0)showTip();window.scrollTo(0,0);
+}
+function updateSelection(){
+  document.querySelectorAll('.piece[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.index===selected)));
+  const go=$('[data-do="submit"]');go.disabled=selected<0;
+  $('.cue').innerHTML=selected===-1?(lesson.hand.includes(RED)?btn('red',`<span class="seal">中</span> 点红中，看看它能怎么配 ${icon('chevron')}`,'link'):'点一张手牌选中，再点一次可以取消'):`已选 <b>${tileName(lesson.hand[selected])}</b> · 再点一次可取消`;
+}
+const leftText=o=>o.left===1?'已听牌':`最快再摸 ${o.left} 张胡`;
+function compareDraws(best,other){
+  const extra=(a,b)=>a.draws.filter(d=>!b.draws.some(x=>x.tile===d.tile)).map(d=>`${tileName(d.tile)}×${d.n}`).join('、');
+  const gain=extra(best,other),loss=extra(other,best);
+  return `比起打${tileName(other.tile)}，打${tileName(best.tile)}多了${gain}${loss?'，少了'+loss:''}，合计多 ${best.total-other.total} 张。`;
+}
+function replaceTile(hand,discard,draw){
+  const result=hand.slice();result.splice(result.indexOf(discard),1);result.push(draw);
+  return result.sort((a,b)=>a-b);
+}
+function showNext(discard,draw){
+  const hand=replaceTile(lesson.hand,discard,draw);
+  const opts=analyze(hand,[...lesson.river,discard]);
+  const best=opts[0];
+  const ties=opts.filter(o=>o.best&&o!==best).map(o=>tileName(o.tile));
+  showDialog(`摸${tileName(draw)}后怎么打？`,`<p>先打${tileName(discard)}，再摸到${tileName(draw)}，手牌变成这样。</p>
+    <div class="entry"><div class="mini">${hand.map(tile).join('')}</div></div>
+    <p>现在打${tileName(best.tile)}就能听牌${ties.length?'，打'+ties.join('、')+'也一样好':''}。已扣掉前面打出的${tileName(discard)}。</p>
+    ${detail(best,'下一手',true,[discard,draw])}${btn('close','回到讲解','primary wide')}`);
+}
+function showLayout(discard,draw,first,second){
+  const start=first===undefined?lesson.hand:replaceTile(lesson.hand,first,second);
+  const hand=replaceTile(start,discard,draw);
+  const groups=Mahjong.layout(hand);
+  const seven=groups.length===7;
+  const rows=groups.map(g=>{
+    const kind=seven?'对子':g.length===2?'将':g[0].as===g[1].as?'刻子':'顺子';
+    const as=g.filter(x=>x.tile===RED&&x.as!==RED).map(x=>tileName(x.as));
+    const note=as.length?'红中当'+as.join('、'):g[0].tile===RED?'红中搭在一起':'';
+    return `<div class="example"><div class="mini">${g.map(x=>tile(x.tile)).join('')}</div><span>${note}</span><b>${kind}</b></div>`;
+  });
+  const back=first===undefined?btn('close','回到讲解','primary wide'):`<button data-step="${first},${second}" class="primary wide">回到上一步</button>`;
+  showDialog(`摸${tileName(draw)}，怎么胡？`,`<p>打掉${tileName(discard)}，再摸${tileName(draw)}，就能凑成${seven?'七对':'四组加一对将'}。下面是一种配法。</p>${rows.join('')}${back}`);
+}
+function detail(o,label,open,previous=[]){
+  const help=['','点上面的牌看怎么胡。','点上面的牌看下一步怎么听牌。'][o.left]||'这些牌能让你离胡牌更近一步。';
+  return `<details ${open?'open':''} class="detail"><summary><strong>${label} · 打${tileName(o.tile)}</strong><span>${leftText(o)}</span><b>${o.draws.length} 种 ${o.total} 张</b>${icon('chevron')}</summary><div class="draws">${o.draws.map(d=>`<button ${o.left===1?`data-win="${[o.tile,d.tile,...previous].join(',')}"`:o.left===2?`data-step="${o.tile},${d.tile}"`:'disabled'} aria-label="${tileName(d.tile)}未见${d.n}张">${tile(d.tile)}<small>${tileName(d.tile)} ×${d.n}</small></button>`).join('')}</div><p>${help}已扣除手牌${lesson.river.length?'、牌河':''}和打出的牌。</p></details>`;
+}
+function expertReview(best,other){
+  const name=tileName;
+  const head=t=>`<h3>${icon('light')}${t}</h3>`;
+  if(best.left<other.left){
+    return head('先比快慢，再数进张')+`<p>打${name(other.tile)}最快还要摸 ${other.left} 张，打${name(best.tile)}${best.left===1?'就能听牌':'只需再摸两张就有机会胡'}。</p><p>试着这样拆：${Coach.route(lesson,best)}</p>`;
+  }
+  const {common,equal,left,right}=Coach.contrast(best,other);
+  const names=ds=>ds.map(d=>name(d.tile)).join('、');
+  const gap=best.total-other.total;
+  const row=(o,items)=>{
+    const n=items.reduce((s,d)=>s+d.n,0);
+    const sum=items.map(d=>d.n).join('＋');
+    return `<div class="mathRow"><strong>打${name(o.tile)}</strong><span>${names(items)||'没有多出的牌'}</span><b>${items.length>1?sum+'＝':''}${n} 张</b></div>`;
+  };
+  const shared=common.length>4?`先划掉两边共有的 ${common.length} 种进张。`:common.length?`两边都有${names(common)}，先划掉。`:'';
+  const paired=equal.length?`再抵掉两边各 ${equal.length} 组相同张数的牌。`:'';
+  const crossed=equal.map(([a,b])=>`${name(a.tile)}和${name(b.tile)}各 ${a.n} 张`).join('，');
+  let note='';
+  if(lesson.reversed){
+    const before=analyze(lesson.hand);
+    const raw=o=>before.find(x=>x.tile===o.tile).total;
+    if(raw(other)>raw(best))note=`原本打${name(other.tile)}多 ${raw(other)-raw(best)} 张，牌河扣了 ${raw(other)-other.total} 张，打${name(best.tile)}只扣 ${raw(best)-best.total} 张。`;
+  }
+  let title='同样快，只比不同的';
+  if(note)title='牌河一扣，优劣反过来';
+  else if(!right.length&&!equal.length)title='两边共有的不用算，只看多了什么';
+  else if(best.draws.length<other.draws.length)title='别数几种，数剩几张';
+  return head(title)+`<p>${best.left===1?'两种都能听牌':'两种都差两步'}。${shared}${paired}</p>
+    ${crossed?`<small class="crossed">${crossed}</small>`:''}
+    <div class="math">${row(best,left)}${row(other,right)}</div>
+    <p>${note}打${name(best.tile)}多 ${gap} 张${best.left===1?'能胡的牌':'能让你听牌的进张'}。</p>`;
+}
+function submit(){
+  if(selected<0 || !$('#actions'))return;
+  const t=lesson.hand[selected], chosen=options.find(o=>o.tile===t), best=chosen.best?chosen:options[0];
+  const other=chosen.best ? options.find(o=>!o.best) : chosen;
+  const ties=options.filter(o=>o.best && o.tile!==best.tile);
+  if(!chosen.best && !state.misses.includes(lesson.id))state.misses.push(lesson.id);
+  if(chosen.best)state.misses=state.misses.filter(id=>id!==lesson.id);
+  state.answers.push({t,correct:chosen.best});persist();nav();
+  if($('.candidate'))toggleHint();
+  game.className='answered';
+  document.querySelectorAll('.piece').forEach((b,i)=>{b.disabled=true;if(lesson.hand[i]===best.tile && (best!==chosen||i===selected)) b.classList.add('best');});
+  $('.score strong').textContent=countCorrect();
+  $('.question').innerHTML=`<h1>${chosen.best?'选对了！':'试试打'+tileName(best.tile)}</h1>`;
+  $('.tip')?.remove();$('.levels')?.remove();
+  const why=best.left<other.left ? `打${tileName(best.tile)}${best.left===1?'现在就能听牌':'离胡更近'}，打${tileName(other.tile)}最快还要摸 ${other.left} 张才能胡。` : `两种打法${best.left===1?'都能听牌':'离胡一样近'}，打${tileName(best.tile)}多留了 ${best.total-other.total} 张${best.left===1?'能胡的牌':'进张'}。`;
+  const feedback=lesson.level===2?expertReview(best,other):`<h3>${icon('light')}${lesson.title}</h3><p>${lesson.text}</p><p>${lesson.level&&best.left===other.left?compareDraws(best,other):why}${ties.length?` 打${ties.map(o=>tileName(o.tile)).join('、')}也算对。`:''}</p>`;
+  $('#actions').outerHTML=`<section class="feedback" aria-live="polite">${feedback}
+  ${detail(best,chosen.best?'你的选择':'推荐',lesson.level!==2)}${detail(other,chosen.best?'对比':'你的选择',false)}
+  ${ties.length?`<details class="tied"><summary>查看其他同样好的打法</summary>${ties.map(o=>detail(o,'并列',false)).join('')}</details>`:''}</section>
+  <div class="after">${btn('retry',icon('repeat')+' 再试一次','secondary')}${btn('next',(state.answers.length===state.batch.length?'本组小结':'下一题')+' '+icon('next'),'primary')}</div>`;
+  window.scrollTo(0,0);
+}
+function summary(){
+  game.className='summary';
+  game.innerHTML=`${levelTabs()}<div class="eyebrow"><i></i>${state.review?'错题重练':'本组小结'}<i></i></div><h1>答对 ${countCorrect()} / ${state.batch.length} 题</h1><p>${countCorrect()===state.batch.length?'每手都选对了！再来一组，换换牌型。':'看看哪手还能打得更好，趁热再练一遍。'}</p>
+    <section class="recap">${state.batch.map((id,i)=>{
+      const q=Lessons.make(id),a=state.answers[i],o=q.options;
+      return `<details><summary>${icon(a.correct?'check':'repeat')}<b>${q.title}</b><span>你打了${tileName(a.t)}</span>${icon('chevron')}</summary><div class="mini">${q.hand.map(tile).join('')}</div>${riverView(q)}<p>可以打${o.filter(x=>x.best).map(x=>tileName(x.tile)).join('、')}。${q.text}</p></details>`;
+    }).join('')}</section><div class="after">${btn('repeat','重练本组','secondary')}${btn(state.review?'resume':'new',state.review?'返回原练习':'再来一组 '+icon('next'),'primary')}</div>${state.misses.length&&!state.review?btn('review','重练错题（'+state.misses.length+'）','link'):''}`;
+  window.scrollTo(0,0);
+}
+function begin(ids){state.batch=ids;state.answers=[];persist();render();}
+const actions={
+  rules:showRules,misses:showMisses,red:showRed,close:()=>modal.close(),
+  hint:toggleHint,tip:()=>{tipIndex=(tipIndex+1)%tips.length;showTip();},submit,next:render,
+  retry:()=>{state.answers.pop();persist();render();},repeat:()=>begin(state.batch),
+  new:()=>{
+    Object.assign(state,Progress.deal(Lessons.levelOf(state.start),state.deck));persist();render();
+  },
+  review:()=>{state.saved={batch:state.batch,answers:state.answers};state.review=true;begin(state.misses.slice(0,5));},
+  resume:()=>{Object.assign(state,state.saved);delete state.saved;state.review=false;persist();render();}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b || b.disabled)return;
+  if(b.dataset.level!==undefined)return setLevel(+b.dataset.level);
+  if(b.dataset.step)return showNext(...b.dataset.step.split(',').map(Number));
+  if(b.dataset.win)return showLayout(...b.dataset.win.split(',').map(Number));
+  if(b.dataset.do) return actions[b.dataset.do]();
+  if(b.dataset.index!==undefined){
+    const i=+b.dataset.index;
+    if(lesson.hand[i]===RED)return showRed();
+    selected=i===selected?-1:i;updateSelection();
+  }
+});
+modal.addEventListener('click',e=>{if(e.target===modal)modal.close();});
+
+// Direct files stay standalone. Only serve.js marks a page as shared.
+const shared=document.body.hasAttribute('data-shared')&&['http:','https:'].includes(location.protocol);
+const savePanel=$('#savePanel'),saveStatus=$('#saveStatus');
+let revision=null,busy=false,pending=false,authenticated=false;
+function readLocal(){
+  const raw=localStorage.getItem(storageKey);
+  return raw===null?null:Progress.restore(JSON.parse(raw));
+}
+function lockPage(locked){
+  busy=locked;
+  game.inert=locked;
+  $('header').inert=locked;
+  modal.inert=locked;
+}
+function promptSave(title,message,choices){
+  savePanel.innerHTML=`<div class="dialogBody"><h2 id="saveTitle">${title}</h2><p>${message}</p></div>`;
+  for(const [label,run] of choices){
+    const button=document.createElement('button');
+    button.className=savePanel.querySelector('button')?'secondary wide':'primary wide';
+    button.textContent=label;
+    button.onclick=()=>{savePanel.close();run();};
+    savePanel.firstChild.append(button);
+  }
+  if(!savePanel.open)savePanel.showModal();
+}
+savePanel.addEventListener('cancel',event=>event.preventDefault());
+function login(){
+  savePanel.innerHTML=`<div class="dialogBody"><h2 id="saveTitle">进入红中练习室</h2><p>这是私人练习存档，请输入访问密码。</p><form id="loginForm"><input id="passwordInput" type="password" autocomplete="current-password" placeholder="访问密码" required><p class="loginError" aria-live="polite"></p><button class="primary wide" type="submit">进入练习室</button></form></div>`;
+  savePanel.showModal();
+  $('#passwordInput').focus();
+  $('#loginForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button=event.currentTarget.querySelector('button');button.disabled=true;
+    try{
+      const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#passwordInput').value})});
+      if(!response.ok)throw Error('密码不正确');
+      authenticated=true;savePanel.close();sync();
+    }catch(error){
+      const message=$('.loginError');message.textContent=error.message==='密码不正确'?'密码不正确，请重试。':'登录失败，请检查网络。';button.disabled=false;$('#passwordInput').select();
+    }
+  });
+}
+async function session(){
+  const response=await fetch('/api/session',{cache:'no-store'});
+  if(response.ok){authenticated=true;return true;}
+  if(response.status===401)return false;
+  throw Error('session unavailable');
+}
+function chooseStart(){
+  let old,description;
+  try{
+    old=readLocal();
+    description=old?`本机记录：${Lessons.levels[Lessons.levelOf(old.start)]}，本组已答 ${old.answers.length} 题，错题 ${old.misses.length} 道。`:
+      '当前浏览器在这个网址没有旧进度。';
+  }catch{description='本机记录无法读取，原记录未改动。';}
+  const start=progress=>{state=progress;persist();render();};
+  const choices=[];
+  if(old)choices.push(['沿用本机进度',()=>start(old)]);
+  choices.push(['全新开始',()=>start(Progress.fresh())],['重新检查共享存档',()=>sync()]);
+  promptSave('建立共享存档',description+' 想沿用另一台设备的进度？请先在那台设备打开同一网址建立存档，再回来重新检查。',choices);
+}
+async function requestSave(write){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try{
+    const response=await fetch('/api/progress',{
+      signal:controller.signal,cache:'no-store',
+      ...(write?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({revision,state}),keepalive:true}:{})
+    });
+    if(response.status===401){const error=Error('login required');error.login=true;throw error;}
+    if(!response.ok&&response.status!==409)throw Error('Save unavailable');
+    const saved=await response.json();
+    if(saved===null&&!write&&revision===null)return null;
+    if(!saved?.revision||!Progress.valid(saved.state))throw Error('Invalid shared save');
+    return {saved,conflict:response.status===409};
+  }finally{clearTimeout(timer);}
+}
+async function sync(write=false,background=false){
+  if(busy)return;
+  lockPage(true);
+  if(!background)saveStatus.textContent=write?'正在保存到电脑…':'正在检查共享存档…';
+  try{
+    const result=await requestSave(write);
+    if(!result){
+      saveStatus.textContent='尚未建立共享存档';
+      if(!background)chooseStart();
+      return;
+    }
+    const {saved,conflict}=result;
+    // A successful write keeps the explanation on screen. Only replace
+    // the current view if a different page advanced the shared session.
+    if(conflict||(!write&&saved.revision!==revision)){
+      state=saved.state;
+      savePanel.close();
+      render();
+    }
+    revision=saved.revision;
+    pending=false;
+    saveStatus.textContent=conflict?'已载入其他设备的最新进度':'共享存档 · 已保存到电脑';
+  }catch(error){
+    if(error.login){authenticated=false;login();return;}
+    saveStatus.textContent=write?'尚未确认保存':background?'同步暂不可用 · 最近存档仍在电脑':'无法读取共享存档';
+    if(!background)promptSave(write?'请先保存进度':'无法读取共享存档',
+      (write?'暂时无法确认本次操作已保存，请不要关闭或刷新页面。':'没有新建或覆盖存档。')+
+      '请检查电脑上的「手机练习」窗口、网络和存档文件，然后重试。',
+      [['重试',()=>sync(write)]]);
+  }finally{lockPage(false);}
+}
+function persist(){
+  if(shared){pending=true;return sync(true);}
+  try{
+    localStorage.setItem(storageKey,JSON.stringify(state));
+    saveStatus.textContent='离线练习 · 仅保存在此浏览器';
+  }catch{saveStatus.textContent='未能保存到此浏览器，关闭页面会丢失进度';}
+}
+setInterval(()=>{
+  if(shared&&!document.hidden&&!pending&&!savePanel.open)sync(false,true);
+},3000);
+if(shared){
+  const refresh=()=>{
+    if(!document.hidden&&!pending&&!savePanel.open)sync();
+  };
+  window.addEventListener('focus',refresh);
+  window.addEventListener('pageshow',event=>{if(event.persisted)refresh();});
+  document.addEventListener('visibilitychange',refresh);
+  (async()=>{
+    try{if(await session())sync();else login();}
+    catch{saveStatus.textContent='无法连接服务器';login();}
+  })();
+}else{
+  try{
+    state=readLocal()||Progress.fresh();
+    persist();render();
+  }catch{
+    promptSave('无法读取本机存档','原记录未改动。请检查浏览器的存储权限或站点数据。',[
+      ['重试',()=>location.reload()],['仅临时练习',()=>{
+        state=Progress.fresh();
+        saveStatus.textContent='临时练习 · 不保存进度';
+        persist=()=>{};
+        render();
+      }]
+    ]);
+  }
+}
+</script>
+</body></html>

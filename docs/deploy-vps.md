@@ -1,0 +1,183 @@
+# Ubuntu / Debian 云 VPS 部署
+
+这套部署适合一个人使用：Node 服务保存 `data/progress.json`，Caddy 提供 HTTPS，练习页面首次打开时显示登录框。密码只保存在 VPS 的 `/etc/hongzhong-trainer.env`，不会打包进网页。
+
+## 0. 准备公网地址
+
+没有自有域名时，可以先注册一个免费 DDNS 子域名（例如 DuckDNS），把它的 A 记录指向 VPS 公网 IPv4。下面假设最终地址是 `hongzhong-trainer.duckdns.org`，请替换成你的实际地址。
+
+Caddy 要自动申请并续期 HTTPS 证书，必须满足：
+
+- DDNS 的 A 记录已经指向 VPS；
+- VPS 服务商防火墙和系统防火墙允许 TCP `80`、`443`；
+- 没有其他程序占用 `80`、`443`。
+
+Caddy 会自动处理 HTTPS 和 HTTP → HTTPS 跳转。不要用公网 IP 或 HTTP 长期传输登录密码。
+
+## 1. 安装基础软件
+
+在 VPS 终端执行：
+
+```bash
+sudo apt update
+sudo apt install -y git curl caddy ufw
+```
+
+Node.js 建议使用 Node 20 或更高版本。确认：
+
+```bash
+node --version
+npm --version
+```
+
+如果没有 Node，请按你的 VPS 发行版安装 Node.js LTS，再继续。
+
+开放 SSH、HTTP、HTTPS：
+
+```bash
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw --force enable
+```
+
+还要在云厂商控制台的安全组 / 防火墙里放行 `80`、`443`。游戏 Node 服务只监听 `127.0.0.1:8108`，不需要对外开放 8108。
+
+## 2. 上传项目
+
+有 Git 仓库时：
+
+```bash
+sudo mkdir -p /opt/hongzhong-trainer
+sudo chown "$USER":"$USER" /opt/hongzhong-trainer
+git clone <你的仓库地址> /opt/hongzhong-trainer
+cd /opt/hongzhong-trainer
+npm ci
+npm run build
+```
+
+没有 Git 仓库时，可以在本地把项目上传到 `/opt/hongzhong-trainer`，然后在 VPS 执行：
+
+```bash
+cd /opt/hongzhong-trainer
+npm ci
+npm run build
+```
+
+创建一个不用于登录的系统用户，让服务不要以 root 运行：
+
+```bash
+sudo useradd --system --home /opt/hongzhong-trainer --shell /usr/sbin/nologin hongzhong || true
+sudo mkdir -p /opt/hongzhong-trainer/data
+sudo chown -R hongzhong:hongzhong /opt/hongzhong-trainer
+```
+
+## 3. 设置访问密码
+
+生成一个随机密码：
+
+```bash
+openssl rand -base64 24
+```
+
+写入环境文件。把引号中的内容替换成刚生成的密码；如果密码含有单引号，请换一个密码或手动转义：
+
+```bash
+sudo tee /etc/hongzhong-trainer.env >/dev/null <<'EOF'
+HOST=127.0.0.1
+PORT=8108
+PROGRESS_FILE=/opt/hongzhong-trainer/data/progress.json
+PRACTICE_PASSWORD='把这里换成随机密码'
+EOF
+sudo chmod 600 /etc/hongzhong-trainer.env
+sudo chown root:root /etc/hongzhong-trainer.env
+```
+
+## 4. 安装 systemd 服务
+
+项目里已有 `deploy/hongzhong-trainer.service`：
+
+```bash
+sudo install -m 644 deploy/hongzhong-trainer.service /etc/systemd/system/hongzhong-trainer.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now hongzhong-trainer
+sudo systemctl status hongzhong-trainer --no-pager
+```
+
+如果服务没有启动，查看日志：
+
+```bash
+sudo journalctl -u hongzhong-trainer -n 80 --no-pager
+```
+
+先在 VPS 上确认 Node 服务只监听本机：
+
+```bash
+curl -i http://127.0.0.1:8108/
+```
+
+## 5. 配置 Caddy HTTPS
+
+把示例中的 `YOUR_HOSTNAME` 换成你的 DDNS 地址：
+
+```bash
+sudo cp deploy/Caddyfile.example /etc/caddy/Caddyfile
+sudo sed -i 's/YOUR_HOSTNAME/hongzhong-trainer.duckdns.org/' /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+sudo systemctl status caddy --no-pager
+```
+
+然后打开：
+
+```text
+https://hongzhong-trainer.duckdns.org/
+```
+
+应该先看到“进入红中练习室”的密码框。输入环境文件中的密码后，存档会保存到 VPS 的：
+
+```text
+/opt/hongzhong-trainer/data/progress.json
+```
+
+## 6. 每日备份
+
+进度文件很小，但仍建议备份。项目里的 `deploy/backup-progress.sh` 会保留最近 14 天的备份：
+
+```bash
+sudo install -m 755 deploy/backup-progress.sh /usr/local/sbin/hongzhong-backup-progress
+sudo crontab -e
+```
+
+加入这一行，每天凌晨 3 点执行：
+
+```cron
+0 3 * * * /usr/local/sbin/hongzhong-backup-progress
+```
+
+备份目录是 `/var/backups/hongzhong-trainer`。这只是 VPS 本地备份；如果 VPS 整台损坏，还需要把备份复制到另一台机器或对象存储。
+
+## 7. 更新版本
+
+```bash
+cd /opt/hongzhong-trainer
+git pull
+npm ci
+npm run build
+sudo chown -R hongzhong:hongzhong /opt/hongzhong-trainer
+sudo systemctl restart hongzhong-trainer
+```
+
+更新前先备份：
+
+```bash
+sudo /usr/local/sbin/hongzhong-backup-progress
+```
+
+## 当前部署的安全边界
+
+- 登录会话保存在 Node 进程内存中；服务重启后需要重新输入密码。
+- 密码通过 HTTPS 发送，服务端使用常量时间比较，错误登录会做简单限速。
+- 页面代码可以被任何访问网站的人下载，但密码和进度 API 受登录会话保护。
+- 不要把 `/etc/hongzhong-trainer.env`、`data/progress.json` 或登录密码提交到 Git。
+- 如果要给多人使用，不应继续共用一份进度；应增加用户账户和每个用户独立的存档。

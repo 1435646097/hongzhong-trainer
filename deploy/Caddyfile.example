@@ -1,0 +1,5 @@
+# Replace this hostname with the DDNS name you created, for example:
+# hongzhong-trainer.duckdns.org
+YOUR_HOSTNAME {
+    reverse_proxy 127.0.0.1:8108
+}

@@ -1,0 +1,14 @@
+{
+  "name": "hongzhong-practice",
+  "private": true,
+  "scripts": {
+    "build": "node build.js",
+    "start": "node serve.js",
+    "test": "node --test test/engine.test.js test/progress.test.js",
+    "test:browser": "node test/browser.cjs && node test/shared-browser.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "qrcode": "1.5.4"
+  }
+}
