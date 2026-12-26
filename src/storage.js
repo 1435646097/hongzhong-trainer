@@ -90,7 +90,8 @@ async function sync(write=false,background=false){
     // A successful write keeps the explanation on screen. Only replace
     // the current view if a different page advanced the shared session.
     if(conflict||(!write&&saved.revision!==revision)){
-      state=saved.state;
+      // Valid pre-training saves still need the same mode defaults as offline saves.
+      state=Progress.restore(saved.state);
       savePanel.close();
       render();
     }

@@ -36,7 +36,34 @@ const Progress=require('../src/progress.js');
     assert.equal(await computer.evaluate(()=>state.misses.length),await phone.evaluate(()=>state.misses.length));
     assert.deepEqual(errors,[]);
     console.log('Shared browser save and stale-page refresh OK');
-    await phone.close();await computer.close();
+    await phone.close();
+
+    // A format-2 save created before the three training modes has no mode or modes.
+    const legacy={format:2,...Progress.deal(1),misses:[0],review:false,paused:{}};
+    legacy.answers.push({t:2,correct:true});
+    const update=await computer.request.put(`${url}api/progress`,{
+      data:{revision:await computer.evaluate(()=>revision),state:legacy}
+    });
+    assert.equal(update.status(),200);
+    const saved=computer.getByText('共享存档 · 已保存到电脑');
+    await computer.reload();await saved.waitFor();
+    await computer.getByRole('button',{name:'新训练'}).click();
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(await computer.locator('.modeCard h3').allTextContents(),['碰杠专项','连续摸打','四人实战']);
+    for(const mode of ['meld','flow','table']){
+      await computer.locator(`[data-do="enterMode"][data-mode="${mode}"]`).click();
+      await saved.waitFor();
+      await computer.locator(`.mode-${mode} .modeHand`).waitFor();
+      if(mode!=='table')await computer.getByRole('button',{name:'切换训练'}).click();
+    }
+    await computer.reload();await saved.waitFor();
+    const {mode,modes,...classic}=await computer.evaluate(()=>state);
+    assert.equal(mode,'table');
+    for(const key of ['meld','flow','table'])assert.equal(modes[key].active.mode,key);
+    assert.deepEqual(classic,legacy);
+    assert.deepEqual(errors,[]);
+    console.log('Legacy shared save opens all three training modes and preserves classic progress OK');
+    await computer.close();
   }finally{
     await browser.close();
     await new Promise(resolve=>server.close(resolve));
