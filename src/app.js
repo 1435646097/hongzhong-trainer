@@ -10,7 +10,7 @@ const tips=[
   '同样快能听牌，优先留能接住更多张牌的打法。',
   '算还有几张能胡，自己手里的牌和刚打出去的牌都要扣掉。'
 ];
-let state, selected=-1, options, lesson, tipIndex=0;
+let state, selected=-1, options, lesson, tipIndex=0, modeSelected=null;
 function setLevel(level){
   const current=Lessons.levelOf(state.start);
   if(state.review||current===level)return;
@@ -32,7 +32,8 @@ const countCorrect=()=>state.answers.filter(a=>a.correct).length;
 const btn=(key,text,cls='')=>`<button class="${cls}" data-do="${key}">${text}</button>`;
 const badge=()=>state.misses.length?`<b class="badge">${state.misses.length}</b>`:'';
 function nav(){
-  $('nav').innerHTML=btn('misses',icon('notes')+'错题本'+badge())+btn('rules',icon('book')+'玩法说明');
+  $('nav').innerHTML=(state.mode?btn('classic',icon('back')+'经典题库'):btn('modes',icon('star')+'新训练'))+
+    btn('misses',icon('notes')+'错题本'+badge())+btn('rules',icon('book')+'玩法说明');
 }
 const logo=$('.logo'); logo.innerHTML=tile(RED);
 function showDialog(title,body){
@@ -44,8 +45,9 @@ function showRules(){
   showDialog('玩法说明',`<h3>一组五题，先选再看</h3><p>摸完牌有 14 张。点一张万、筒或条，再点「确认出牌」。点红中可以看它在这手牌里能怎么配。选错的题会进错题本，重练答对后移除。</p>
   <h3>三档难度</h3><p>入门练基本牌型。进阶要在多种同样快的打法里比较进张。高手还要看牌河，扣掉四家已打出的 12 张牌。牌河按花色整理，不能拿来组牌。每档单独保留练习进度，共用错题本；同一轮随机排列该档全部独立牌例，不重复花色或点数方向的变体。</p>
   <h3>每档怎么练？</h3><p>入门 20 手、进阶 100 手、高手 500 手，每组五题。做完一轮再开始下一轮。重练本组和错题不消耗本轮的新题。高手练习还可按口诀看牌，卡住再点「再提示一步」：圈出的两种打法里有最佳选择，仍可自由选牌。看提示不扣分。答完先看差别，展开下方的出牌就能看完整进张。</p>
-  <h3>湖南红中麻将 · 112 张</h3><p>四个人打，万、筒、条各 36 张，加 4 张红中。能碰能杠、不能吃，普通胡只自摸。这里只练没碰没杠的手牌，不计分、不买马。</p>
-  <h3>怎么胡牌？</h3><p>普通胡要四组加一对将。三张同花色连号是顺子，三张一样是刻子，任意一对都能做将。七对也能胡，没开杠的四张相同牌算两对。红中可以变成任意牌，本练习始终保留红中。</p>
+  <h3>湖南红中麻将 · 112 张</h3><p>四个人打，万、筒、条各 36 张，加 4 张红中。能碰能杠、不能吃，普通胡只自摸。经典题库只练闭手牌；新增训练里还可以练碰杠、连续摸打和四人实战。不计分、不买马。</p>
+  <h3>三个新训练</h3><p>碰杠专项一次只判断碰、明杠、暗杠、补杠或过；连续摸打会让你的每次选择影响下一巡；四人实战和三家电脑打一手完整牌局，牌局中不显示推荐，结束后可以逐手复盘。每个入口各自保存一局未完成牌局，最近十局回放可以揭示全局信息。</p>
+  <h3>怎么胡牌？</h3><p>普通胡要四组加一对将。三张同花色连号是顺子，三张一样是刻子，任意一对都能做将。七对也能胡，未声明碰或杠的四张相同牌算两对。红中可以变成任意牌，但始终留在手中，不能打、碰或杠。</p>
   <h3>怎么判对错？</h3><p>先比最快还要摸几张才能胡，再比能让你离胡牌更近的牌（进张）有多少张。能直接听牌优先，同样好的打法都算对。</p><p>例如留二三万，能接一万、四万和红中。每种 4 张，减去手上、刚打出和牌河里的牌，就是未见张数。别人手里也可能有这些牌。</p><p>只看快听快胡，不算特殊胡法、得分或对手打法。</p>`);
 }
 function showRed(){
@@ -91,7 +93,199 @@ function toggleHint(){
     if(pair.includes(t))b.setAttribute('aria-label',tileName(t)+(marked?'，候选出牌':''));
   });
 }
+const modeNames={meld:'碰杠专项',flow:'连续摸打',table:'四人实战'};
+const modeDescriptions={
+  meld:'一次只判断碰、明杠、暗杠、补杠或过。',
+  flow:'从一手牌开始，连续摸牌、出牌并观察牌型怎样变化。',
+  table:'和三家电脑打一手完整牌局，结束后逐手复盘。'
+};
+const actionNames={pong:'碰',mingkong:'明杠',darkkong:'暗杠',addedkong:'补杠',pass:'过',discard:'出牌'};
+function modeSlot(mode){return state.modes[mode];}
+function modeStatus(mode){
+  const slot=modeSlot(mode);
+  if(!slot.active)return '尚未开始';
+  return slot.active.phase==='done'?'上一局已完成':'有一局未完成';
+}
+function showModes(){
+  const cards=Table.modes.map(mode=>{
+    const slot=modeSlot(mode), active=slot.active;
+    const primary=active?(active.phase==='done'?'查看结果':'继续训练'):'开始训练';
+    return `<section class="modeCard"><div><h3>${modeNames[mode]}</h3><p>${modeDescriptions[mode]}</p><small>${modeStatus(mode)} · 已完成 ${slot.completed} 局 · 待重练 ${slot.misses.length} 题</small></div>
+      <button class="primary wide" data-do="enterMode" data-mode="${mode}">${primary}</button>
+      ${slot.misses.length?`<button class="secondary wide" data-do="reviewMode" data-mode="${mode}">重练待重练（${slot.misses.length}）</button>`:''}
+      ${active?`<button class="link" data-do="newMode" data-mode="${mode}">开始新局</button>`:''}</section>`;
+  }).join('');
+  showDialog('新增训练',`<p>三个入口各自保存未完成牌局、待重练和回放。</p>${cards}${btn('history',icon('notes')+'查看最近回放','secondary wide')}`);
+}
+function startMode(mode){
+  const slot=modeSlot(mode);
+  if(!slot.active)slot.active=Table.create(mode,slot.completed%30);
+  state.mode=mode;modeSelected=null;persist();render();
+}
+function reviewMode(mode){
+  const slot=modeSlot(mode), index=slot.misses[0];
+  if(index===undefined)return startMode(mode);
+  slot.active=Table.create(mode,index);
+  slot.active.retraining=true;
+  state.mode=mode;modeSelected=null;persist();render();
+}
+function askNewMode(mode){
+  const slot=modeSlot(mode);
+  if(!slot.active)return startMode(mode);
+  showDialog('开始新局',`<p>${modeNames[mode]}还有一局${slot.active.phase==='done'?'已完成':'未完成'}牌局。开始新局会替换它，已完成的回放不会删除。</p><button class="primary wide" data-do="confirmNewMode" data-mode="${mode}">确认开始新局</button>${btn('close','先不替换','secondary wide')}`);
+}
+function confirmNewMode(mode){
+  const slot=modeSlot(mode);slot.active=Table.create(mode,slot.completed%30);state.mode=mode;modeSelected=null;persist();render();
+}
+function leaveMode(){
+  state.mode=null;modeSelected=null;persist();render();
+}
+function completeMode(mode,session){
+  const slot=modeSlot(mode);
+  if(session.savedReplay)return;
+  if(session.result?.kind==='decision'){
+    const same=session.result.chosen?.kind===session.result.best?.kind&&session.result.chosen?.tile===session.result.best?.tile;
+    const id=session.scenarioId;
+    if(!same&&!session.result.close&&!slot.misses.includes(id))slot.misses.push(id);
+    if(same||session.result.close)slot.misses=slot.misses.filter(x=>x!==id);
+  }
+  if(session.mode==='flow'&&Number.isInteger(session.scenarioId)){
+    if(session.badDecision&&!slot.misses.includes(session.scenarioId))slot.misses.push(session.scenarioId);
+    if(!session.badDecision)slot.misses=slot.misses.filter(x=>x!==session.scenarioId);
+  }
+  state.modes.history.unshift(Table.replayRecord(session));
+  state.modes.history=state.modes.history.slice(0,10);
+  if(!session.retraining)slot.completed++;
+  session.savedReplay=true;
+}
+function modeTileButton(tileValue,index,selectable=true){
+  const active=selectable&&tileValue!==Mahjong.RED&&tileValue===modeSelected;
+  return `<button class="piece" data-mtile="${tileValue}" aria-pressed="${active}" ${selectable?'':'disabled'} aria-label="${tileName(tileValue)}">${tile(tileValue)}<span>${tileName(tileValue)}</span></button>`;
+}
+function modeHand(hand,selectable=true){
+  return `<div class="hand modeHand" aria-label="你的手牌">${hand.map((t,i)=>modeTileButton(t,i,selectable)).join('')}</div>`;
+}
+function modeMelds(melds=[]){
+  if(!melds.length)return '';
+  return `<div class="meldRow"><span>已亮牌</span>${melds.map(m=>`<div class="meldGroup" title="${m.kind}">${m.tiles.map(tile).join('')}<small>${m.kind}</small></div>`).join('')}</div>`;
+}
+function modeRiver(tiles){
+  if(!tiles?.length)return '';
+  const names=tiles.map(tileName).join('、');
+  return `<div class="river modeRiver"><span>牌河 · ${names}</span><div class="riverTiles" aria-label="${names}">${tiles.map(tile).join('')}</div></div>`;
+}
+function modeActionButton(kind,label=actionNames[kind],tileValue){
+  const data=tileValue===undefined?'':` data-action-tile="${tileValue}"`;
+  return `<button class="primary modeAction" data-maction="${kind}"${data}>${label}</button>`;
+}
+function modeActions(session){
+  if(session.phase==='done')return '';
+  if(session.mode==='meld'){
+    const actions=Table.legalActions(session);
+    return `<div class="modeChoices">${actions.map(a=>modeActionButton(a.kind,a.kind==='pass'?'过':actionNames[a.kind],a.tile)).join('')}</div>`;
+  }
+  if(session.mode==='table'&&session.phase==='response'){
+    return `<div class="responseHint">电脑刚打出${tileName(session.pending.tile)}，请决定是否响应。</div><div class="modeChoices">${session.pending.choices.map(a=>modeActionButton(a.kind,a.kind==='pass'?'过':actionNames[a.kind],a.tile)).join('')}</div>`;
+  }
+  const kongs=Table.availableKongs(session,0);
+  const kongButtons=kongs.map(a=>modeActionButton(a.kind,`${actionNames[a.kind]}${tileName(a.tile)}`,a.tile)).join('');
+  return `<div class="modeCue">${modeSelected===null?'选择一张普通牌出掉':'已选 '+tileName(modeSelected)+'，确认后继续'}</div>
+    <div class="modeChoices">${kongButtons}${modeActionButton('discard','确认出牌')}</div>`;
+}
+function modeDescription(session){
+  if(session.mode==='meld')return session.pending?`对手刚打出${tileName(session.pending.tile)}，选择是否响应。`:'发现了杠牌机会，选择要不要声明。';
+  if(session.mode==='flow')return '每次选择都会进入下一巡，红中始终留在手中。';
+  if(session.phase==='response')return '这是牌桌上唯一暂停等待你的响应时刻。';
+  return `轮到${session.turn===0?'你':'电脑'}行动。牌墙还剩约 ${Math.max(0,session.tail-session.head+1)} 张。`;
+}
+function replayEventText(e){
+  const who=e.seat===0?'你':`电脑${e.seat}`;
+  if(e.type==='deal')return '完成发牌';
+  if(e.type==='draw')return `${who}摸${tileName(e.tile)}${e.kind==='kong'?'（杠后补摸）':''}`;
+  if(e.type==='discard')return `${who}打出${tileName(e.tile)}`;
+  if(e.type==='pass')return `${who}对${tileName(e.tile)}选择过`;
+  if(e.type==='pong')return `${who}碰${tileName(e.tile)}`;
+  if(e.type==='mingkong')return `${who}明杠${tileName(e.tile)}`;
+  if(e.type==='darkkong')return `${who}暗杠${tileName(e.tile)}`;
+  if(e.type==='addedkong')return `${who}补杠${tileName(e.tile)}`;
+  if(e.type==='decision'){
+    if(e.action==='discard')return `${who}打出${tileName(e.chosenTile)}（当时推荐${tileName(e.bestTile)}）`;
+    if(e.action==='response')return `${who}对${tileName(e.tile)}选择${actionNames[e.kind]||e.kind}（推荐${actionNames[e.bestKind]||e.bestKind}）`;
+    return `${who}选择${actionNames[e.kind]||e.kind}${e.tile===undefined?'':tileName(e.tile)}`;
+  }
+  if(e.type==='finish')return e.kind==='win'?`${e.winner===0?'你':`电脑${e.winner}`}自摸胡（${e.reason}）`:`牌墙耗尽，流局`;
+  if(e.type==='scenario')return '载入专项训练场景';
+  return e.type;
+}
+function replayBody(record,reveal=false){
+  const events=(record.events||[]).map((e,i)=>`<div class="replayEvent"><b>${i+1}</b><span>${replayEventText(e)}</span></div>`).join('');
+  const hidden=reveal?`<h3>揭示全局</h3><p>以下信息只用于研究事后牌墙，不参与任何推荐。</p><div class="revealHands">${(record.finalHands||record.initialHands||[]).map((h,i)=>`<div><b>${i===0?'你':`电脑${i}`}</b><div class="mini">${h.map(tile).join('')}</div></div>`).join('')}</div><p>完整牌墙</p><div class="mini revealWall">${(record.wall||[]).map(tile).join('')}</div>`:'';
+  return `<p>${modeNames[record.mode]} · ${record.result?.kind==='win'?'已胡牌':'已结束'} · ${events.length?record.events.length:0} 个事件</p><div class="replayEvents">${events||'<p>没有可回放的事件。</p>'}</div>${hidden}<button class="secondary wide" data-do="revealReplay" data-replay-index="${state.modes.history.indexOf(record)}" data-reveal="${!reveal}">${reveal?'收起全局信息':'揭示全局'}</button>`;
+}
+function showReplay(index,reveal=false){
+  const record=state.modes.history[index];if(!record)return;
+  showDialog('牌局回放',replayBody(record,reveal));
+}
+function showHistory(){
+  const rows=state.modes.history.map((record,i)=>`<button class="historyRow" data-do="showReplay" data-replay-index="${i}"><strong>${modeNames[record.mode]}</strong><span>${record.result?.kind==='win'?'胡牌':'完成'} · ${record.events?.length||0} 个事件</span>${icon('chevron')}</button>`).join('');
+  showDialog('最近回放',rows||'<div class="empty"><h3>还没有完成的牌局</h3><p>完成一次新训练后会出现在这里。</p></div>');
+}
+function modeResultText(session){
+  const result=session.result||{};
+  if(result.kind==='decision'){
+    const chosen=actionNames[result.chosen?.kind]||'过',best=actionNames[result.best?.kind]||'过';
+    return `<h3>${chosen===best?'这次选择合理':'还有更好的选择'}</h3><p>你的选择：<b>${chosen}</b>。当时可见信息下推荐：<b>${best}</b>。</p><p>同样快、差距不超过两张时，会标为接近，不会进入待重练。</p>`;
+  }
+  if(result.kind==='win')return `<h3>${result.winner===0?'你自摸胡了！':`电脑${result.winner}自摸胡了`}</h3><p>${result.reason}。可以打开逐手回放，按当时可见的牌检查自己的选择。</p>`;
+  return `<h3>本局流局</h3><p>牌墙已经用尽，没有一方自摸胡。可以打开逐手回放复盘每次选择。</p>`;
+}
+function renderModeResult(){
+  const session=modeSlot(state.mode).active;completeMode(state.mode,session);persist();nav();
+  game.className=`modePage modeResult mode-${state.mode}`;
+  game.innerHTML=`<div class="eyebrow"><i></i>${modeNames[state.mode]}<i></i></div><h1>${session.mode==='meld'?'专项完成':'牌局结束'}</h1><section class="feedback modeFeedback">${modeResultText(session)}<p>本局共记录 ${session.events.length} 个动作事件。</p></section><div class="after">${btn('modeReplay','查看逐手复盘','secondary')}<button class="primary" data-do="newMode" data-mode="${state.mode}">再来一局 ${icon('next')}</button></div>${btn('modes','返回训练入口','link')}`;
+  window.scrollTo(0,0);
+}
+function renderMode(){
+  modal.close();nav();
+  const mode=state.mode,slot=modeSlot(mode);
+  if(!slot.active)slot.active=Table.create(mode,slot.completed%30);
+  const session=slot.active;
+  if(session.phase==='done')return renderModeResult();
+  modeSelected=null;
+  const view=Table.display(session), hand=view.hands, tiles=view.river;
+  game.className=`modePage mode-${mode}`;
+  const pending=session.pending?.tile;
+  game.innerHTML=`<div class="modeTop"><div class="eyebrow"><i></i>${modeNames[mode]}<i></i></div><p class="modeSubtitle">${modeDescription(session)}</p></div>
+    ${mode==='table'?`<div class="seats"><b>你 · 庄家</b><span>电脑一</span><span>电脑二</span><span>电脑三</span></div>`:''}
+    ${pending!==undefined?`<div class="discardPrompt">对手刚打出 <b>${tileName(pending)}</b></div>`:''}
+    ${modeRiver(tiles)}${modeMelds(view.melds)}${modeHand(hand,true)}<div id="modeActions">${modeActions(session)}</div>
+    <div class="modeFooter">${btn('modes','切换训练','link')} ${btn('rules','查看玩法','link')}</div>`;
+  window.scrollTo(0,0);
+}
+function modeSelectTile(tileValue){
+  if(tileValue===Mahjong.RED)return;
+  modeSelected=modeSelected===tileValue?null:tileValue;
+  document.querySelectorAll('[data-mtile]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mtile===modeSelected)));
+  const cue=$('.modeCue');if(cue)cue.textContent=modeSelected===null?'选择一张普通牌出掉':'已选 '+tileName(modeSelected)+'，确认后继续';
+}
+function modeAction(kind,tileValue){
+  const session=modeSlot(state.mode).active;
+  if(!session)return;
+  const action={kind};
+  if(tileValue!==undefined)action.tile=+tileValue;
+  if(kind==='discard'){
+    if(modeSelected===null){showDialog('还没有选牌','<p>请先选择一张普通牌，再确认出牌。</p>'+btn('close','知道了','primary wide'));return;}
+    action.tile=modeSelected;
+  }
+  try{
+    Table.playerAction(session,action);
+    if(state.mode==='table')Table.advance(session);
+    if(session.phase==='done')completeMode(state.mode,session);
+    modeSelected=null;persist();render();
+  }catch(error){showDialog('这个动作不能执行',`<p>${error.message||'请重新选择。'}</p>${btn('close','返回','primary wide')}`);}
+}
 function render(){
+  if(state.mode)return renderMode();
   modal.close();nav();selected=-1;
   const index=state.answers.length;
   if (index===state.batch.length) return summary();
@@ -212,7 +406,12 @@ function summary(){
 }
 function begin(ids){state.batch=ids;state.answers=[];persist();render();}
 const actions={
-  rules:showRules,misses:showMisses,red:showRed,close:()=>modal.close(),
+  rules:showRules,misses:showMisses,red:showRed,close:()=>modal.close(),modes:showModes,classic:leaveMode,history:showHistory,reviewMode:mode=>reviewMode(mode),
+  modeReplay:()=>{
+    const session=modeSlot(state.mode)?.active;
+    const index=session?state.modes.history.findIndex(r=>r.seed===session.seed):-1;
+    if(index>=0)showReplay(index);
+  },
   hint:toggleHint,tip:()=>{tipIndex=(tipIndex+1)%tips.length;showTip();},submit,next:render,
   retry:()=>{state.answers.pop();persist();render();},repeat:()=>begin(state.batch),
   new:()=>{
@@ -225,6 +424,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b || b.disabled)return;
   if(b.dataset.level!==undefined)return setLevel(+b.dataset.level);
+  if(b.dataset.mtile!==undefined)return modeSelectTile(+b.dataset.mtile);
+  if(b.dataset.maction)return modeAction(b.dataset.maction,b.dataset.actionTile);
+  if(b.dataset.do==='enterMode')return startMode(b.dataset.mode);
+  if(b.dataset.do==='reviewMode')return reviewMode(b.dataset.mode);
+  if(b.dataset.do==='newMode')return askNewMode(b.dataset.mode);
+  if(b.dataset.do==='confirmNewMode')return confirmNewMode(b.dataset.mode);
+  if(b.dataset.do==='showReplay')return showReplay(+b.dataset.replayIndex);
+  if(b.dataset.do==='revealReplay')return showReplay(+b.dataset.replayIndex,b.dataset.reveal==='true');
   if(b.dataset.step)return showNext(...b.dataset.step.split(',').map(Number));
   if(b.dataset.win)return showLayout(...b.dataset.win.split(',').map(Number));
   if(b.dataset.do) return actions[b.dataset.do]();

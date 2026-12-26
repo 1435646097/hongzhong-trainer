@@ -1,7 +1,7 @@
 // One portable HTML file. Only the LAN server enables shared progress.
 const fs=require('node:fs');
 const read=name=>fs.readFileSync(`${__dirname}/src/${name}`,'utf8');
-const scripts=['engine','challenges','lessons','progress','coach','art','landscape','app','storage'].map(n=>read(n+'.js')).join('\n');
+const scripts=['engine','table','challenges','lessons','progress','coach','art','landscape','app','storage'].map(n=>read(n+'.js')).join('\n');
 const page=`<!doctype html>
 <html lang="zh-CN">
 <head>

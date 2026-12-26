@@ -45,10 +45,10 @@ const Mahjong = (() => {
     memo.set(key, out);
     return out;
   }
-  function distance(c) {
+  function distance(c,fixedGroups=0) {
     let pairs = 0, singles = 0;
     for (let i=0; i<RED; i++) { pairs += c[i]>>1; singles += c[i]%2; }
-    const seven = 2*pairs + Math.min(7-pairs, singles);
+    const seven = fixedGroups ? -99 : 2*pairs + Math.min(7-pairs, singles);
     let prev = suit(c.slice(0,9));
     for (let s=9; s<=18; s+=9) {
       const part = suit(c.slice(s,s+9)), next = Array(10).fill(-99);
@@ -58,20 +58,24 @@ const Mahjong = (() => {
       }
       prev = next;
     }
-    return Math.max(0,14 - Math.max(seven,...prev) - c[RED]);
+    return Math.max(0,14 - fixedGroups*3 - Math.max(seven,...prev) - c[RED]);
   }
-  function analyze(hand, river=[]) {
+  function analyze(hand, river=[], fixed=[]) {
     // Discards reduce the unseen pool but cannot be used to complete a group.
-    const seen = count([...hand,...river]), c = count(hand), options = [];
+    // Fixed groups may be passed as a count (for a synthetic state) or as the
+    // actual exposed meld arrays, whose tiles also count as seen.
+    const fixedTiles=Array.isArray(fixed)?fixed.flatMap(group=>Array.isArray(group)?group:[]):[];
+    const fixedGroups=Array.isArray(fixed)?fixed.length:fixed||0;
+    const seen = count([...hand,...river,...fixedTiles]), c = count(hand), options = [];
     for (let t=0; t<RED; t++) {
       if (!c[t]) continue;
       c[t]--;
-      const left=distance(c), draws=[];
+      const left=distance(c,fixedGroups), draws=[];
       let total=0;
       for (let d=0; d<=RED; d++) {
         if (seen[d]===4) continue;
         c[d]++;
-        if (distance(c)<left) {
+        if (distance(c,fixedGroups)<left) {
           draws.push({tile:d,n:4-seen[d]});
           total+=4-seen[d];
         }
@@ -81,8 +85,11 @@ const Mahjong = (() => {
       c[t]++;
     }
     options.sort((a,b) => a.left-b.left || b.total-a.total || a.tile-b.tile);
-    for(const o of options) o.best = o.left===options[0].left && o.total===options[0].total;
+    for(const o of options) o.best = options.length>0 && o.left===options[0].left && o.total===options[0].total;
     return options;
+  }
+  function canWin(hand,fixedGroups=0) {
+    return distance(count(hand),fixedGroups)===0;
   }
   // Enumerate real examples from this hand only. The joker can be reassigned later.
   function examples(hand) {
@@ -135,6 +142,6 @@ const Mahjong = (() => {
     }
     return form(true);
   }
-  return {RED,name,parse,count,distance,analyze,examples,layout};
+  return {RED,name,parse,count,distance,analyze,canWin,examples,layout};
 })();
 if (typeof module!=='undefined') module.exports=Mahjong;

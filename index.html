@@ -103,6 +103,11 @@ dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0
 /* Shared save and login */
 #saveStatus:empty{display:none}
 #saveStatus{position:fixed;right:12px;bottom:9px;z-index:4;color:#c7d9d1;background:#082e30d9;border:1px solid var(--edge);border-radius:20px;padding:4px 10px;font-size:11px;pointer-events:none}#savePanel input{display:block;width:100%;height:48px;border:1px solid var(--edge);border-radius:10px;background:#062d2d;color:var(--text);padding:0 14px;font:inherit}#savePanel input:focus{outline:2px solid var(--gold);outline-offset:2px}.loginError{min-height:1.6em;color:#ffb3a2!important;margin:8px 0!important}#savePanel{max-width:min(92vw,460px);border-radius:20px;background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0}#savePanel::backdrop{background:#001211b8;backdrop-filter:blur(5px)}#savePanel .dialogBody{padding:24px}#savePanel h2{font:700 25px var(--kai);margin-bottom:12px}#savePanel p{line-height:1.7;margin-bottom:18px}#savePanel button{width:100%;margin-top:10px}@media(max-width:550px){#saveStatus{font-size:10px;right:7px;bottom:6px;padding:3px 8px;max-width:80vw;text-align:right}}
+/* Advanced training modes */
+.modePage{padding-top:clamp(18px,4vh,48px)}.modeTop{margin-bottom:20px}.modeSubtitle{color:var(--muted);font-size:16px}.modePage h1{font-size:clamp(36px,4.2vw,62px)}.modeHand{max-width:920px;margin:22px auto 0}.modeHand .piece{font-size:clamp(11px,1vw,15px)}.modeHand .piece[aria-pressed=true] .tile{outline:3px solid #fbd381;transform:translateY(-12%)}.modeActions{margin:24px auto 0}.modeCue,.responseHint{color:var(--muted);min-height:30px;margin-bottom:12px}.modeChoices{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:14px auto;max-width:760px}.modeChoices .modeAction{min-width:150px}.modeRiver{margin:18px auto 24px}.modeFooter{margin-top:28px}.modeFooter .link{margin:0 8px}.modeMelds{}.meldRow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--muted);margin:12px auto}.meldGroup{display:flex;align-items:center;gap:3px;padding:5px 8px;background:#062e2e99;border:1px solid var(--edge);border-radius:10px}.meldGroup .tile{font-size:30px}.meldGroup small{color:var(--gold);margin-left:4px}.discardPrompt{display:inline-block;padding:8px 16px;border:1px solid #efd39a66;background:#70472d66;border-radius:20px;color:#e9d8b9;margin:8px auto}.discardPrompt b{color:var(--gold)}.seats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto;color:var(--muted)}.seats>*{border:1px solid var(--edge);border-radius:16px;padding:4px 12px}.seats b{color:var(--gold);background:#5c452766}.modeCard{max-width:460px;margin:12px auto;padding:16px 18px;text-align:left;border:1px solid var(--edge);border-radius:16px;background:#092e2ebb}.modeCard h3{color:var(--gold);font-size:20px}.modeCard p{font-size:14px;margin:3px 0}.modeCard small{color:#9dbdb3}.modeCard .wide{margin:12px 0 4px}.modeCard>.link{width:100%;padding:8px}.modeFeedback{margin-top:26px}.historyRow{width:100%;display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--edge);text-align:left}.historyRow strong{color:var(--gold)}.historyRow span{margin-left:auto;color:var(--muted);font-size:13px}.historyRow .icon{width:16px}.replayEvents{max-height:45vh;overflow:auto;margin:10px 0 16px}.replayEvent{display:flex;gap:12px;border-top:1px solid var(--edge);padding:8px 0;color:#dfebe3}.replayEvent b{color:var(--gold);min-width:26px;text-align:right}.replayEvent span{flex:1}.revealHands>div{border-top:1px solid var(--edge);padding:8px 0}.revealWall{display:flex;flex-wrap:wrap;gap:3px}.revealWall .tile{font-size:24px}.modePage .after{margin-top:28px}
+@media(max-width:900px){.modeHand{max-width:570px;gap:22px 6px}.modeHand .piece{font-size:12px}.modeChoices .modeAction{min-width:130px}.seats{font-size:13px}}
+@media(max-width:550px){.modePage{padding-top:16px}.modeSubtitle{font-size:14px}.modeHand{margin-top:14px;gap:16px 4px}.modeHand .piece{font-size:11px}.modeHand .piece .tile{font-size:min(11.8vw,72px)}.modeChoices{gap:8px}.modeChoices .modeAction{min-width:calc(50% - 4px);height:48px;font-size:16px;padding:0 8px}.modeCue,.responseHint{font-size:14px}.meldGroup .tile{font-size:24px}.modeCard{padding:13px}.modeCard h3{font-size:18px}.historyRow{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -159,10 +164,10 @@ dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0
     memo.set(key, out);
     return out;
   }
-  function distance(c) {
+  function distance(c,fixedGroups=0) {
     let pairs = 0, singles = 0;
     for (let i=0; i<RED; i++) { pairs += c[i]>>1; singles += c[i]%2; }
-    const seven = 2*pairs + Math.min(7-pairs, singles);
+    const seven = fixedGroups ? -99 : 2*pairs + Math.min(7-pairs, singles);
     let prev = suit(c.slice(0,9));
     for (let s=9; s<=18; s+=9) {
       const part = suit(c.slice(s,s+9)), next = Array(10).fill(-99);
@@ -172,20 +177,24 @@ dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0
       }
       prev = next;
     }
-    return Math.max(0,14 - Math.max(seven,...prev) - c[RED]);
+    return Math.max(0,14 - fixedGroups*3 - Math.max(seven,...prev) - c[RED]);
   }
-  function analyze(hand, river=[]) {
+  function analyze(hand, river=[], fixed=[]) {
     // Discards reduce the unseen pool but cannot be used to complete a group.
-    const seen = count([...hand,...river]), c = count(hand), options = [];
+    // Fixed groups may be passed as a count (for a synthetic state) or as the
+    // actual exposed meld arrays, whose tiles also count as seen.
+    const fixedTiles=Array.isArray(fixed)?fixed.flatMap(group=>Array.isArray(group)?group:[]):[];
+    const fixedGroups=Array.isArray(fixed)?fixed.length:fixed||0;
+    const seen = count([...hand,...river,...fixedTiles]), c = count(hand), options = [];
     for (let t=0; t<RED; t++) {
       if (!c[t]) continue;
       c[t]--;
-      const left=distance(c), draws=[];
+      const left=distance(c,fixedGroups), draws=[];
       let total=0;
       for (let d=0; d<=RED; d++) {
         if (seen[d]===4) continue;
         c[d]++;
-        if (distance(c)<left) {
+        if (distance(c,fixedGroups)<left) {
           draws.push({tile:d,n:4-seen[d]});
           total+=4-seen[d];
         }
@@ -195,8 +204,11 @@ dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0
       c[t]++;
     }
     options.sort((a,b) => a.left-b.left || b.total-a.total || a.tile-b.tile);
-    for(const o of options) o.best = o.left===options[0].left && o.total===options[0].total;
+    for(const o of options) o.best = options.length>0 && o.left===options[0].left && o.total===options[0].total;
     return options;
+  }
+  function canWin(hand,fixedGroups=0) {
+    return distance(count(hand),fixedGroups)===0;
   }
   // Enumerate real examples from this hand only. The joker can be reassigned later.
   function examples(hand) {
@@ -249,9 +261,454 @@ dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0
     }
     return form(true);
   }
-  return {RED,name,parse,count,distance,analyze,examples,layout};
+  return {RED,name,parse,count,distance,analyze,canWin,examples,layout};
 })();
 if (typeof module!=='undefined') module.exports=Mahjong;
+
+// Deterministic table and dynamic-training engine for the three advanced modes.
+const Table = (() => {
+  const M=typeof module!=='undefined'?require('./engine.js'):Mahjong;
+  const RED=M.RED, TILE_COUNT=28, SEATS=4;
+  const personalities=['快听','均衡','宽进'];
+  const modes=['meld','flow','table'];
+  const clone=value=>JSON.parse(JSON.stringify(value));
+  const sort=hand=>hand.slice().sort((a,b)=>a-b);
+  const nextSeat=seat=>(seat+1)%SEATS;
+  const seatOrder=(from)=>Array.from({length:SEATS-1},(_,i)=>(from+i+1)%SEATS);
+  const typeName={pong:'碰',mingkong:'明杠',darkkong:'暗杠',addedkong:'补杠',pass:'过',discard:'出牌',win:'自摸'};
+
+  function seedNumber(seed) {
+    let n=0;
+    for(const ch of String(seed??'hongzhong'))n=(n*31+ch.charCodeAt(0))%2147483647;
+    return n||1;
+  }
+  function random(seed) {
+    let n=seedNumber(seed);
+    return ()=>{n=n*16807%2147483647;return (n-1)/2147483646;};
+  }
+  function fullWall(seed) {
+    const tiles=[];
+    for(let t=0;t<TILE_COUNT;t++)for(let i=0;i<4;i++)tiles.push(t);
+    const rand=random(seed);
+    for(let i=tiles.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]];}
+    return tiles;
+  }
+  function uniqueSeed(prefix,index) {
+    return `${prefix}-${index+1}-hongzhong`;
+  }
+  function flatMelds(melds=[]) { return melds.flatMap(m=>m.tiles||m); }
+  function fixedTiles(state,seat) { return flatMelds(state.melds?.[seat]||[]); }
+  function meldCount(state,seat) { return (state.melds?.[seat]||[]).length; }
+  function scoreFor(hand,river,melds) {
+    const fixed=melds||[];
+    const options=hand.length+fixed.length*3>=14 ? M.analyze(hand,river,fixed) : [];
+    if(options.length)return {left:options[0].left,total:options[0].total,draws:options[0].draws,discard:options[0].tile};
+    return {left:M.distance(M.count(hand),fixed.length),total:0,draws:[],discard:null};
+  }
+  function visibleRiver(state) { return (state.river||[]).map(x=>typeof x==='number'?x:x.tile); }
+  function publicRiverFor(state,seat) {
+    return visibleRiver(state).concat(fixedTiles(state,seat));
+  }
+  function win(state,seat) {
+    return M.canWin(state.hands[seat],meldCount(state,seat));
+  }
+  function event(state,type,data={}) {
+    state.events.push({type,seat:state.turn??0,...clone(data)});
+  }
+  function finish(state,result) {
+    state.result=result;state.phase='done';state.pending=null;
+    event(state,'finish',result);
+    return state;
+  }
+  function freshMeta(mode,seed,scenarioId=null) {
+    return {version:1,mode,seed:String(seed),scenarioId,events:[],phase:'active',result:null,pending:null};
+  }
+
+  function makeFull(seed=Date.now()) {
+    const tiles=fullWall(seed), hands=[tiles.slice(0,14),tiles.slice(14,27),tiles.slice(27,40),tiles.slice(40,53)].map(sort);
+    const state={...freshMeta('table',seed),wall:tiles,initialHands:clone(hands),head:53,tail:tiles.length-1,
+      hands,melds:[[],[],[],[]],river:[],turn:0,lastDraw:null};
+    if(win(state,0))return finish(state,{kind:'win',winner:0,reason:'起手胡'});
+    event(state,'deal',{hands:clone(hands)});state.phase='discard';
+    return state;
+  }
+
+  function makeSolo(seed=Date.now(),scenarioId=null) {
+    const tiles=fullWall(seed), hand=sort(tiles.slice(0,14));
+    const state={...freshMeta('flow',seed,scenarioId),wall:tiles,initialHands:[clone(hand)],head:14,tail:tiles.length-1,
+      hands:[hand],melds:[[]],river:[],turn:0,lastDraw:null};
+    if(win(state,0))return finish(state,{kind:'win',winner:0,reason:'起手胡'});
+    event(state,'deal',{hands:[clone(hand)]});state.phase='discard';
+    return state;
+  }
+
+  const scenarioCodes=[
+    '123456/789/55/19','234567/123/44/68','345678/234/77/19','456789/345/22/17',
+    '112345/678/99/47','223456/789/11/68','334567/123/88/29','445678/234/33/19',
+    '556789/345/22/17','667891/456/44/28','778912/567/55/39','889123/678/66/47',
+    '991234/789/77/58','123789/456/33/19','234891/567/44/28'
+  ];
+  const kongCodes=['1111/234567/8899','2222/345678/9911','3333/456789/1122','4444/567891/2233','5555/678912/3344',
+    '6666/789123/4455','7777/891234/5566','8888/912345/6677','9999/123456/7788','1111/345678/2299',
+    '2222/456789/3311','3333/567891/4422','4444/678912/5533','5555/789123/6644','6666/891234/7755'];
+  const addedCodes=['123456/789/112','234567/891/223','345678/912/334','456789/123/445','567891/234/556'];
+  function rotateTile(tile,shift,flip) {
+    if(tile===RED)return RED;
+    const suit=Math.floor(tile/9),rank=tile%9;
+    return ((suit+shift)%3)*9+(flip?8-rank:rank);
+  }
+  function transform(hand,index) {
+    const shift=index%3,flip=Math.floor(index/3)%2;
+    return sort(hand.map(t=>rotateTile(t,shift,flip)));
+  }
+  function scenario(index) {
+    const i=index%30;
+    if(i<15){
+      const base=M.parse(i<10?scenarioCodes[i]:kongCodes[i-10]), hand=transform(base,i);
+      if(i>=10){
+        const counts=M.count(hand), removeTile=hand.find(t=>t!==RED&&counts[t]>=3);
+        hand.splice(hand.indexOf(removeTile),1);
+      }
+      const candidates=hand.filter(t=>t!==RED), counts=M.count(hand);
+      // The first ten scenarios are pong choices; the next five deliberately
+      // expose a three-of-a-kind for the mingkong alternative.
+      const tile=candidates.find(t=>counts[t]>=(i<10?2:3))||candidates[0];
+      const state={...freshMeta('meld',`meld-${i+1}`,i),wall:[RED],initialHands:[clone(hand)],head:0,tail:0,
+        hands:[hand],melds:[[]],river:[{tile,seat:1}],turn:0,lastDraw:null,
+        pending:{from:1,tile,order:[0],index:0}};
+      event(state,'scenario',{kind:i<10?'response-pong':'response-mingkong',tile});
+      return state;
+    }
+    const source=i<25?kongCodes[i-15]:addedCodes[i-25], hand=transform(M.parse(source),i);
+    if(i>=25){
+      const counts=M.count(hand), tile=hand.find(t=>t!==RED&&counts[t]>=2);
+      const concealed=hand.slice();concealed.splice(concealed.indexOf(tile),1);
+      const state={...freshMeta('meld',`meld-${i+1}`,i),wall:[RED],initialHands:[clone(concealed)],head:0,tail:0,
+        hands:[concealed],melds:[[{kind:'碰',tiles:[tile,tile,tile],from:1}]],river:[],turn:0,lastDraw:null,pending:null};
+      event(state,'scenario',{kind:'addedkong',tile});
+      return state;
+    }
+    const state={...freshMeta('meld',`meld-${i+1}`,i),wall:[RED],initialHands:[clone(hand)],head:0,tail:0,
+      hands:[hand],melds:[[]],river:[],turn:0,lastDraw:null,pending:null};
+    event(state,'scenario',{kind:'darkkong'});
+    return state;
+  }
+
+  function emptyModes() {
+    return {
+      meld:{active:null,misses:[],completed:0},
+      flow:{active:null,misses:[],completed:0},
+      table:{active:null,misses:[],completed:0},
+      history:[]
+    };
+  }
+  function validModes(value) {
+    if(!value||typeof value!=='object'||Array.isArray(value))return false;
+    for(const mode of modes){
+      const x=value[mode];
+      if(!x||typeof x!=='object'||!Array.isArray(x.misses)||x.misses.some(n=>!Number.isInteger(n)||n<0)||!Number.isInteger(x.completed)||x.completed<0)return false;
+      if(x.active!==null&&(!x.active||typeof x.active!=='object'||x.active.mode!==mode))return false;
+    }
+    return Array.isArray(value.history)&&value.history.length<=10&&value.history.every(x=>x&&typeof x==='object'&&modes.includes(x.mode));
+  }
+
+  function remove(hand,tile,count=1) {
+    const out=hand.slice();
+    for(let i=0;i<count;i++){const at=out.indexOf(tile);if(at<0)throw Error(`missing tile ${tile}`);out.splice(at,1);}
+    return sort(out);
+  }
+  function addRiver(state,tile,seat) { state.river.push({tile,seat}); }
+  function removeLastRiver(state,tile) {
+    for(let i=state.river.length-1;i>=0;i--)if(state.river[i].tile===tile){state.river.splice(i,1);return true;}
+    return false;
+  }
+  function canPong(state,seat,tile) { return M.count(state.hands[seat])[tile]>=2; }
+  function canMingKong(state,seat,tile) { return M.count(state.hands[seat])[tile]>=3; }
+  function canDarkKong(state,seat,tile) { return M.count(state.hands[seat])[tile]>=4; }
+  function canAddedKong(state,seat,tile) { return (state.melds[seat]||[]).some(m=>m.kind==='碰'&&m.tiles[0]===tile)&&M.count(state.hands[seat])[tile]>=1; }
+  function availableKongs(state,seat) {
+    const c=M.count(state.hands[seat]),out=[];
+    for(let t=0;t<RED;t++)if(c[t]>=4)out.push({kind:'darkkong',tile:t});
+    for(const m of state.melds[seat]||[])if(m.kind==='碰'&&c[m.tiles[0]]>=1)out.push({kind:'addedkong',tile:m.tiles[0]});
+    return out;
+  }
+  function applyClaim(state,seat,kind,tile,from) {
+    if(kind==='pong'){
+      state.hands[seat]=remove(state.hands[seat],tile,2);
+      state.melds[seat].push({kind:'碰',tiles:[tile,tile,tile],from});
+    }else if(kind==='mingkong'){
+      state.hands[seat]=remove(state.hands[seat],tile,3);
+      state.melds[seat].push({kind:'杠',tiles:[tile,tile,tile,tile],from});
+    }else throw Error('not a claim');
+    removeLastRiver(state,tile);state.turn=seat;state.pending=null;
+    event(state,kind,{tile,from});
+    if(kind==='mingkong'){
+      const drawn=draw(state,seat,'kong');
+      if(drawn===null){finish(state,{kind:'draw',reason:'流局'});return;}
+      if(win(state,seat)){finish(state,{kind:'win',winner:seat,reason:'杠上自摸'});return;}
+    }
+    state.phase='discard';
+  }
+  function applyOwnKong(state,seat,kind,tile) {
+    if(kind==='darkkong'){
+      state.hands[seat]=remove(state.hands[seat],tile,4);
+      state.melds[seat].push({kind:'暗杠',tiles:[tile,tile,tile,tile],from:seat});
+    }else if(kind==='addedkong'){
+      state.hands[seat]=remove(state.hands[seat],tile,1);
+      const meld=state.melds[seat].find(m=>m.kind==='碰'&&m.tiles[0]===tile);
+      if(!meld)throw Error('not an added kong');
+      meld.kind='补杠';meld.tiles=[tile,tile,tile,tile];
+    }else throw Error('not an own kong');
+    event(state,kind,{tile});
+  }
+  function draw(state,seat,kind='normal') {
+    if(state.head>state.tail)return null;
+    const at=kind==='kong'?state.tail--:state.head++;
+    if(at<0||at>=state.wall.length)return null;
+    const tile=state.wall[at];state.hands[seat]=sort([...state.hands[seat],tile]);state.lastDraw={seat,tile,kind};
+    event(state,'draw',{tile,kind});return tile;
+  }
+  function callScore(state,seat,kind,tile) {
+    const copy=clone(state);
+    if(kind==='pass')return scoreFor(copy.hands[seat],visibleRiver(copy),copy.melds[seat]);
+    applyClaim(copy,seat,kind,tile,copy.pending?.from??1);
+    return scoreFor(copy.hands[seat],visibleRiver(copy),copy.melds[seat]);
+  }
+  function claimChoices(state,seat,tile) {
+    const out=[];
+    if(canPong(state,seat,tile))out.push({kind:'pong',tile});
+    if(canMingKong(state,seat,tile))out.push({kind:'mingkong',tile});
+    out.push({kind:'pass',tile});return out;
+  }
+  function bestCall(state,seat,tile,personality) {
+    const choices=claimChoices(state,seat,tile).filter(x=>x.kind!=='pass');
+    if(!choices.length)return null;
+    const base=callScore(state,seat,'pass',tile);
+    const scored=choices.map(action=>({action,score:callScore(state,seat,action.kind,tile)}));
+    const improves=x=>x.score.left<base.left||(x.score.left===base.left&&x.score.total>base.total);
+    const useful=scored.filter(x=>improves(x));
+    if(!useful.length)return null;
+    const rank=x=>x.action.kind==='mingkong'?1:0;
+    useful.sort((a,b)=>{
+      if(a.score.left!==b.score.left)return a.score.left-b.score.left;
+      if(personality==='快听')return rank(b)-rank(a);
+      if(personality==='宽进')return b.score.total-a.score.total||rank(b)-rank(a);
+      return b.score.total-a.score.total||rank(b)-rank(a);
+    });
+    return useful[0].action;
+  }
+  function aiDiscard(state,seat,personality) {
+    const options=M.analyze(state.hands[seat],publicRiverFor(state,seat),state.melds[seat]);
+    if(!options.length)return null;
+    const candidates=options.slice().sort((a,b)=>{
+      if(a.left!==b.left)return a.left-b.left;
+      if(personality==='快听')return a.total-b.total||a.tile-b.tile;
+      if(personality==='宽进')return b.total-a.total||b.draws.length-a.draws.length||a.tile-b.tile;
+      return b.total-a.total||a.tile-b.tile;
+    });
+    return candidates[0].tile;
+  }
+  function aiKong(state,seat,personality) {
+    const choices=availableKongs(state,seat);
+    if(!choices.length)return null;
+    const before=scoreFor(state.hands[seat],visibleRiver(state),state.melds[seat]);
+    const useful=[];
+    for(const action of choices){
+      const copy=clone(state);applyOwnKong(copy,seat,action.kind,action.tile);
+      const after=scoreFor(copy.hands[seat],visibleRiver(copy),copy.melds[seat]);
+      if(after.left<before.left||(after.left===before.left&&after.total>=before.total))useful.push({action,after});
+    }
+    if(!useful.length)return null;
+    useful.sort((a,b)=>a.after.left-b.after.left||b.after.total-a.after.total||a.action.tile-b.action.tile);
+    return useful[0].action;
+  }
+  function startNext(state,seat) {
+    state.turn=seat;
+    const tile=draw(state,seat,'normal');
+    if(tile===null)return finish(state,{kind:'draw',reason:'流局'});
+    if(win(state,seat))return finish(state,{kind:'win',winner:seat,reason:'自摸'});
+    state.phase=seat===0?'discard':'ai';return state;
+  }
+  function processResponses(state,from,tile,order=seatOrder(from),index=0) {
+    for(let i=index;i<order.length;i++){
+      const seat=order[i];
+      if(seat===0){
+        const choices=claimChoices(state,0,tile);
+        if(choices.length>1){state.pending={from,tile,order,index:i,choices};state.phase='response';return state;}
+        event(state,'pass',{tile,from,seat:0});continue;
+      }
+      const personality=personalities[seat-1];
+      const action=bestCall(state,seat,tile,personality);
+      if(action){applyClaim(state,seat,action.kind,tile,from);return runAI(state,seat);}
+      event(state,'pass',{tile,from,seat});
+    }
+    return startNext(state,nextSeat(from));
+  }
+  function assessDiscard(state,seat,tile) {
+    const options=M.analyze(state.hands[seat],publicRiverFor(state,seat),state.melds[seat]);
+    const chosen=options.find(o=>o.tile===tile), best=options[0];
+    if(!chosen||!best)return;
+    const close=chosen.left===best.left&&best.total-chosen.total<=2;
+    event(state,'decision',{action:'discard',chosenTile:tile,bestTile:best.tile,chosenLeft:chosen.left,bestLeft:best.left,gap:best.total-chosen.total,close});
+    if(!chosen.best&&!close)state.badDecision=true;
+  }
+  function processDiscard(state,seat,tile) {
+    addRiver(state,tile,seat);event(state,'discard',{tile});
+    return processResponses(state,seat,tile);
+  }
+  function runAI(state,seat) {
+    if(state.phase==='done')return state;
+    state.turn=seat;state.phase='ai';
+    if(state.hands[seat].length+meldCount(state,seat)*3===13){
+      const tile=draw(state,seat,'normal');
+      if(tile===null)return finish(state,{kind:'draw',reason:'流局'});
+      if(win(state,seat))return finish(state,{kind:'win',winner:seat,reason:'自摸'});
+    }
+    for(let guard=0;guard<4;guard++){
+      const action=aiKong(state,seat,personalities[seat-1]);
+      if(!action)break;
+      applyOwnKong(state,seat,action.kind,action.tile);
+      const tile=draw(state,seat,'kong');
+      if(tile===null)return finish(state,{kind:'draw',reason:'流局'});
+      if(win(state,seat))return finish(state,{kind:'win',winner:seat,reason:'杠上自摸'});
+    }
+    const tile=aiDiscard(state,seat,personalities[seat-1]);
+    if(tile===null)return finish(state,{kind:'draw',reason:'无可出牌'});
+    state.hands[seat]=remove(state.hands[seat],tile);return processDiscard(state,seat,tile);
+  }
+  function advance(state) {
+    while(state.phase!=='done'&&state.phase!=='response'){
+      if(state.mode==='table'&&state.turn!==0){runAI(state,state.turn);continue;}
+      break;
+    }
+    return state;
+  }
+  function playerResponse(state,kind) {
+    if(state.mode!=='table'||state.phase!=='response'||!state.pending)throw Error('not waiting for response');
+    const p=state.pending;
+    const choices=[...p.choices], scored=choices.map(action=>({action,score:callScore(state,0,action.kind,p.tile)}));
+    scored.sort((a,b)=>a.score.left-b.score.left||b.score.total-a.score.total);
+    const chosen=choices.find(x=>x.kind===kind), best=scored[0];
+    if(!chosen)throw Error('illegal response');
+    const chosenScore=scored.find(x=>x.action.kind===kind).score;
+    const close=chosenScore.left===best.score.left&&best.score.total-chosenScore.total<=2;
+    event(state,'decision',{action:'response',kind,tile:p.tile,bestKind:best.action.kind,close,gap:best.score.total-chosenScore.total});
+    if(!close)state.badDecision=true;
+    if(kind==='pong'||kind==='mingkong'){
+      applyClaim(state,0,kind,p.tile,p.from);return state;
+    }
+    event(state,'pass',{tile:p.tile,from:p.from,seat:0});
+    state.pending=null;state.phase='ai';return processResponses(state,p.from,p.tile,p.order,p.index+1);
+  }
+  function playerTableAction(state,action) {
+    if(state.phase==='done')return state;
+    if(state.phase==='response')return playerResponse(state,action.kind);
+    if(state.turn!==0)throw Error('not player turn');
+    if(action.kind==='discard'){
+      if(action.tile===RED||!state.hands[0].includes(action.tile))throw Error('illegal discard');
+      assessDiscard(state,0,action.tile);
+      state.hands[0]=remove(state.hands[0],action.tile);return processDiscard(state,0,action.tile);
+    }
+    if(action.kind==='darkkong'||action.kind==='addedkong'){
+      if(!availableKongs(state,0).some(x=>x.kind===action.kind&&x.tile===action.tile))throw Error('illegal kong');
+      applyOwnKong(state,0,action.kind,action.tile);
+      const tile=draw(state,0,'kong');
+      if(tile===null)return finish(state,{kind:'draw',reason:'流局'});
+      if(win(state,0))return finish(state,{kind:'win',winner:0,reason:'杠上自摸'});
+      state.phase='discard';return state;
+    }
+    throw Error('unknown table action');
+  }
+
+  function soloAction(state,action) {
+    if(state.phase==='done')return state;
+    if(action.kind==='discard'){
+      if(state.hands[0].length===13||action.tile===RED||!state.hands[0].includes(action.tile))throw Error('illegal discard');
+      assessDiscard(state,0,action.tile);
+      state.hands[0]=remove(state.hands[0],action.tile);state.river.push({tile:action.tile,seat:0});event(state,'discard',{tile:action.tile});
+      const tile=draw(state,0,'normal');
+      if(tile===null)return finish(state,{kind:'draw',reason:'流局'});
+      if(win(state,0))return finish(state,{kind:'win',winner:0,reason:'自摸'});
+      state.phase='discard';return state;
+    }
+    if(action.kind==='darkkong'||action.kind==='addedkong'){
+      if(!availableKongs(state,0).some(x=>x.kind===action.kind&&x.tile===action.tile))throw Error('illegal kong');
+      applyOwnKong(state,0,action.kind,action.tile);
+      const tile=draw(state,0,'kong');
+      if(tile===null)return finish(state,{kind:'draw',reason:'流局'});
+      if(win(state,0))return finish(state,{kind:'win',winner:0,reason:'杠上自摸'});
+      state.phase='discard';return state;
+    }
+    throw Error('unknown solo action');
+  }
+
+  function scenarioScore(state,action) {
+    const choices=claimChoices(state,0,state.pending?.tile).filter(x=>x.kind!=='pass');
+    if(state.pending){
+      const all=[{kind:'pass',tile:state.pending.tile},...choices];
+      const scored=all.map(x=>({action:x,score:callScore(state,0,x.kind,x.tile)}));
+      scored.sort((a,b)=>a.score.left-b.score.left||b.score.total-a.score.total);
+      return {chosen:action,best:scored[0].action,all:scored};
+    }
+    const all=[...availableKongs(state,0),{kind:'pass'}];
+    const scored=all.map(x=>{
+      if(x.kind==='pass')return {action:x,score:scoreFor(state.hands[0],[],state.melds[0])};
+      const copy=clone(state);applyOwnKong(copy,0,x.kind,x.tile);draw(copy,0,'kong');return {action:x,score:scoreFor(copy.hands[0],[],copy.melds[0])};
+    });
+    scored.sort((a,b)=>a.score.left-b.score.left||b.score.total-a.score.total);
+    return {chosen:action,best:scored[0].action,all:scored};
+  }
+  function meldAction(state,action) {
+    if(state.phase==='done')return state;
+    const result=scenarioScore(state,action);
+    event(state,'decision',action);
+    state.result={kind:'decision',chosen:action,best:result.best,scored:result.all.map(x=>({action:x.action,score:x.score})),
+      close:result.all.length>1&&Math.abs(result.all[0].score.total-result.all[1].score.total)<=2};
+    state.phase='done';return state;
+  }
+  function playerAction(state,action) {
+    if(state.mode==='table')return playerTableAction(state,action);
+    if(state.mode==='flow')return soloAction(state,action);
+    if(state.mode==='meld')return meldAction(state,action);
+    throw Error('unknown table mode');
+  }
+  function legalActions(state) {
+    if(state.phase==='done')return [];
+    if(state.mode==='meld'){
+      if(state.pending)return claimChoices(state,0,state.pending.tile);
+      return [...availableKongs(state,0),{kind:'pass'}];
+    }
+    if(state.mode==='table'&&state.phase==='response')return state.pending.choices;
+    if(state.turn!==0)return [];
+    const out=[];
+    if(win(state,0))out.push({kind:'win'});
+    if(state.phase==='discard'){
+      out.push(...availableKongs(state,0));
+      for(const tile of new Set(state.hands[0]))if(tile!==RED)out.push({kind:'discard',tile});
+    }
+    return out;
+  }
+  function display(state) {
+    return {
+      mode:state.mode,seed:state.seed,phase:state.phase,hands:clone(state.hands[0]),melds:clone(state.melds[0]),
+      river:visibleRiver(state),turn:state.turn,pending:clone(state.pending),lastDraw:clone(state.lastDraw),result:clone(state.result),
+      head:state.head,tail:state.tail,events:state.events.length
+    };
+  }
+  function replayRecord(state) {
+    return {mode:state.mode,seed:state.seed,scenarioId:state.scenarioId,wall:clone(state.wall),
+      initialHands:clone(state.initialHands),finalHands:clone(state.hands),finalMelds:clone(state.melds),
+      events:clone(state.events),result:clone(state.result),finishedAt:Date.now()};
+  }
+  function create(mode,index=0) {
+    if(mode==='meld')return scenario(index);
+    if(mode==='flow')return makeSolo(uniqueSeed('flow',index),index);
+    if(mode==='table')return makeFull(`table-${Date.now()}-${Math.random()}`);
+    throw Error('unknown mode');
+  }
+  return {modes,personalities,emptyModes,validModes,fullWall,random,makeFull,makeSolo,scenario,create,playerAction,legalActions,display,replayRecord,advance,visibleRiver,claimChoices,availableKongs,win,typeName,clone};
+})();
+if(typeof module!=='undefined')module.exports=Table;
 
 // Generated by tools/select-hands.js. IDs are positions within each bank.
 const Challenges = [[["11122356678/66//1",""],
@@ -948,6 +1405,7 @@ if (typeof module!=='undefined') module.exports=Lessons;
 // Shared by the portable page and the LAN save service.
 const Progress=(()=>{
   const L=typeof module!=='undefined'?require('./lessons.js'):Lessons;
+  const T=typeof module!=='undefined'?require('./table.js'):Table;
   const validId=id=>Number.isInteger(id)&&id>=0&&id<L.size;
   const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
   const ids=list=>Array.isArray(list)&&list.every(validId);
@@ -967,6 +1425,8 @@ const Progress=(()=>{
   function valid(s){
     if(!object(s)||s.format!==2||!validId(s.start)||!object(s.paused)||typeof s.review!=='boolean'||
       !ids(s.misses)||new Set(s.misses).size!==s.misses.length)return false;
+    if(s.mode!==undefined&&s.mode!==null&&!T.modes.includes(s.mode))return false;
+    if(s.modes!==undefined&&!T.validModes(s.modes))return false;
     const active=L.levelOf(s.start);
     return validRound(s,active)&&Object.entries(s.paused).every(([key,p])=>
       ['0','1','2'].includes(key)&&+key!==active&&object(p)&&!p.review&&validRound(p,+key));
@@ -976,7 +1436,7 @@ const Progress=(()=>{
     const batch=deck.splice(0,5);
     return {start:batch[0],batch,answers:[],deck};
   }
-  const fresh=()=>({format:2,...deal(2),misses:[],review:false,paused:{}});
+  const fresh=()=>({format:2,...deal(2),misses:[],review:false,paused:{},mode:null,modes:T.emptyModes()});
   function restore(s){
     if(s.format===undefined){
       // Older saves had no per-level decks. A save without paused sessions
@@ -1007,6 +1467,8 @@ const Progress=(()=>{
       }
       s.format=2;
     }
+    s.mode??=null;
+    s.modes??=T.emptyModes();
     if(!valid(s))throw Error('Invalid practice progress');
     return s;
   }
@@ -1287,7 +1749,7 @@ const tips=[
   '同样快能听牌，优先留能接住更多张牌的打法。',
   '算还有几张能胡，自己手里的牌和刚打出去的牌都要扣掉。'
 ];
-let state, selected=-1, options, lesson, tipIndex=0;
+let state, selected=-1, options, lesson, tipIndex=0, modeSelected=null;
 function setLevel(level){
   const current=Lessons.levelOf(state.start);
   if(state.review||current===level)return;
@@ -1309,7 +1771,8 @@ const countCorrect=()=>state.answers.filter(a=>a.correct).length;
 const btn=(key,text,cls='')=>`<button class="${cls}" data-do="${key}">${text}</button>`;
 const badge=()=>state.misses.length?`<b class="badge">${state.misses.length}</b>`:'';
 function nav(){
-  $('nav').innerHTML=btn('misses',icon('notes')+'错题本'+badge())+btn('rules',icon('book')+'玩法说明');
+  $('nav').innerHTML=(state.mode?btn('classic',icon('back')+'经典题库'):btn('modes',icon('star')+'新训练'))+
+    btn('misses',icon('notes')+'错题本'+badge())+btn('rules',icon('book')+'玩法说明');
 }
 const logo=$('.logo'); logo.innerHTML=tile(RED);
 function showDialog(title,body){
@@ -1321,8 +1784,9 @@ function showRules(){
   showDialog('玩法说明',`<h3>一组五题，先选再看</h3><p>摸完牌有 14 张。点一张万、筒或条，再点「确认出牌」。点红中可以看它在这手牌里能怎么配。选错的题会进错题本，重练答对后移除。</p>
   <h3>三档难度</h3><p>入门练基本牌型。进阶要在多种同样快的打法里比较进张。高手还要看牌河，扣掉四家已打出的 12 张牌。牌河按花色整理，不能拿来组牌。每档单独保留练习进度，共用错题本；同一轮随机排列该档全部独立牌例，不重复花色或点数方向的变体。</p>
   <h3>每档怎么练？</h3><p>入门 20 手、进阶 100 手、高手 500 手，每组五题。做完一轮再开始下一轮。重练本组和错题不消耗本轮的新题。高手练习还可按口诀看牌，卡住再点「再提示一步」：圈出的两种打法里有最佳选择，仍可自由选牌。看提示不扣分。答完先看差别，展开下方的出牌就能看完整进张。</p>
-  <h3>湖南红中麻将 · 112 张</h3><p>四个人打，万、筒、条各 36 张，加 4 张红中。能碰能杠、不能吃，普通胡只自摸。这里只练没碰没杠的手牌，不计分、不买马。</p>
-  <h3>怎么胡牌？</h3><p>普通胡要四组加一对将。三张同花色连号是顺子，三张一样是刻子，任意一对都能做将。七对也能胡，没开杠的四张相同牌算两对。红中可以变成任意牌，本练习始终保留红中。</p>
+  <h3>湖南红中麻将 · 112 张</h3><p>四个人打，万、筒、条各 36 张，加 4 张红中。能碰能杠、不能吃，普通胡只自摸。经典题库只练闭手牌；新增训练里还可以练碰杠、连续摸打和四人实战。不计分、不买马。</p>
+  <h3>三个新训练</h3><p>碰杠专项一次只判断碰、明杠、暗杠、补杠或过；连续摸打会让你的每次选择影响下一巡；四人实战和三家电脑打一手完整牌局，牌局中不显示推荐，结束后可以逐手复盘。每个入口各自保存一局未完成牌局，最近十局回放可以揭示全局信息。</p>
+  <h3>怎么胡牌？</h3><p>普通胡要四组加一对将。三张同花色连号是顺子，三张一样是刻子，任意一对都能做将。七对也能胡，未声明碰或杠的四张相同牌算两对。红中可以变成任意牌，但始终留在手中，不能打、碰或杠。</p>
   <h3>怎么判对错？</h3><p>先比最快还要摸几张才能胡，再比能让你离胡牌更近的牌（进张）有多少张。能直接听牌优先，同样好的打法都算对。</p><p>例如留二三万，能接一万、四万和红中。每种 4 张，减去手上、刚打出和牌河里的牌，就是未见张数。别人手里也可能有这些牌。</p><p>只看快听快胡，不算特殊胡法、得分或对手打法。</p>`);
 }
 function showRed(){
@@ -1368,7 +1832,199 @@ function toggleHint(){
     if(pair.includes(t))b.setAttribute('aria-label',tileName(t)+(marked?'，候选出牌':''));
   });
 }
+const modeNames={meld:'碰杠专项',flow:'连续摸打',table:'四人实战'};
+const modeDescriptions={
+  meld:'一次只判断碰、明杠、暗杠、补杠或过。',
+  flow:'从一手牌开始，连续摸牌、出牌并观察牌型怎样变化。',
+  table:'和三家电脑打一手完整牌局，结束后逐手复盘。'
+};
+const actionNames={pong:'碰',mingkong:'明杠',darkkong:'暗杠',addedkong:'补杠',pass:'过',discard:'出牌'};
+function modeSlot(mode){return state.modes[mode];}
+function modeStatus(mode){
+  const slot=modeSlot(mode);
+  if(!slot.active)return '尚未开始';
+  return slot.active.phase==='done'?'上一局已完成':'有一局未完成';
+}
+function showModes(){
+  const cards=Table.modes.map(mode=>{
+    const slot=modeSlot(mode), active=slot.active;
+    const primary=active?(active.phase==='done'?'查看结果':'继续训练'):'开始训练';
+    return `<section class="modeCard"><div><h3>${modeNames[mode]}</h3><p>${modeDescriptions[mode]}</p><small>${modeStatus(mode)} · 已完成 ${slot.completed} 局 · 待重练 ${slot.misses.length} 题</small></div>
+      <button class="primary wide" data-do="enterMode" data-mode="${mode}">${primary}</button>
+      ${slot.misses.length?`<button class="secondary wide" data-do="reviewMode" data-mode="${mode}">重练待重练（${slot.misses.length}）</button>`:''}
+      ${active?`<button class="link" data-do="newMode" data-mode="${mode}">开始新局</button>`:''}</section>`;
+  }).join('');
+  showDialog('新增训练',`<p>三个入口各自保存未完成牌局、待重练和回放。</p>${cards}${btn('history',icon('notes')+'查看最近回放','secondary wide')}`);
+}
+function startMode(mode){
+  const slot=modeSlot(mode);
+  if(!slot.active)slot.active=Table.create(mode,slot.completed%30);
+  state.mode=mode;modeSelected=null;persist();render();
+}
+function reviewMode(mode){
+  const slot=modeSlot(mode), index=slot.misses[0];
+  if(index===undefined)return startMode(mode);
+  slot.active=Table.create(mode,index);
+  slot.active.retraining=true;
+  state.mode=mode;modeSelected=null;persist();render();
+}
+function askNewMode(mode){
+  const slot=modeSlot(mode);
+  if(!slot.active)return startMode(mode);
+  showDialog('开始新局',`<p>${modeNames[mode]}还有一局${slot.active.phase==='done'?'已完成':'未完成'}牌局。开始新局会替换它，已完成的回放不会删除。</p><button class="primary wide" data-do="confirmNewMode" data-mode="${mode}">确认开始新局</button>${btn('close','先不替换','secondary wide')}`);
+}
+function confirmNewMode(mode){
+  const slot=modeSlot(mode);slot.active=Table.create(mode,slot.completed%30);state.mode=mode;modeSelected=null;persist();render();
+}
+function leaveMode(){
+  state.mode=null;modeSelected=null;persist();render();
+}
+function completeMode(mode,session){
+  const slot=modeSlot(mode);
+  if(session.savedReplay)return;
+  if(session.result?.kind==='decision'){
+    const same=session.result.chosen?.kind===session.result.best?.kind&&session.result.chosen?.tile===session.result.best?.tile;
+    const id=session.scenarioId;
+    if(!same&&!session.result.close&&!slot.misses.includes(id))slot.misses.push(id);
+    if(same||session.result.close)slot.misses=slot.misses.filter(x=>x!==id);
+  }
+  if(session.mode==='flow'&&Number.isInteger(session.scenarioId)){
+    if(session.badDecision&&!slot.misses.includes(session.scenarioId))slot.misses.push(session.scenarioId);
+    if(!session.badDecision)slot.misses=slot.misses.filter(x=>x!==session.scenarioId);
+  }
+  state.modes.history.unshift(Table.replayRecord(session));
+  state.modes.history=state.modes.history.slice(0,10);
+  if(!session.retraining)slot.completed++;
+  session.savedReplay=true;
+}
+function modeTileButton(tileValue,index,selectable=true){
+  const active=selectable&&tileValue!==Mahjong.RED&&tileValue===modeSelected;
+  return `<button class="piece" data-mtile="${tileValue}" aria-pressed="${active}" ${selectable?'':'disabled'} aria-label="${tileName(tileValue)}">${tile(tileValue)}<span>${tileName(tileValue)}</span></button>`;
+}
+function modeHand(hand,selectable=true){
+  return `<div class="hand modeHand" aria-label="你的手牌">${hand.map((t,i)=>modeTileButton(t,i,selectable)).join('')}</div>`;
+}
+function modeMelds(melds=[]){
+  if(!melds.length)return '';
+  return `<div class="meldRow"><span>已亮牌</span>${melds.map(m=>`<div class="meldGroup" title="${m.kind}">${m.tiles.map(tile).join('')}<small>${m.kind}</small></div>`).join('')}</div>`;
+}
+function modeRiver(tiles){
+  if(!tiles?.length)return '';
+  const names=tiles.map(tileName).join('、');
+  return `<div class="river modeRiver"><span>牌河 · ${names}</span><div class="riverTiles" aria-label="${names}">${tiles.map(tile).join('')}</div></div>`;
+}
+function modeActionButton(kind,label=actionNames[kind],tileValue){
+  const data=tileValue===undefined?'':` data-action-tile="${tileValue}"`;
+  return `<button class="primary modeAction" data-maction="${kind}"${data}>${label}</button>`;
+}
+function modeActions(session){
+  if(session.phase==='done')return '';
+  if(session.mode==='meld'){
+    const actions=Table.legalActions(session);
+    return `<div class="modeChoices">${actions.map(a=>modeActionButton(a.kind,a.kind==='pass'?'过':actionNames[a.kind],a.tile)).join('')}</div>`;
+  }
+  if(session.mode==='table'&&session.phase==='response'){
+    return `<div class="responseHint">电脑刚打出${tileName(session.pending.tile)}，请决定是否响应。</div><div class="modeChoices">${session.pending.choices.map(a=>modeActionButton(a.kind,a.kind==='pass'?'过':actionNames[a.kind],a.tile)).join('')}</div>`;
+  }
+  const kongs=Table.availableKongs(session,0);
+  const kongButtons=kongs.map(a=>modeActionButton(a.kind,`${actionNames[a.kind]}${tileName(a.tile)}`,a.tile)).join('');
+  return `<div class="modeCue">${modeSelected===null?'选择一张普通牌出掉':'已选 '+tileName(modeSelected)+'，确认后继续'}</div>
+    <div class="modeChoices">${kongButtons}${modeActionButton('discard','确认出牌')}</div>`;
+}
+function modeDescription(session){
+  if(session.mode==='meld')return session.pending?`对手刚打出${tileName(session.pending.tile)}，选择是否响应。`:'发现了杠牌机会，选择要不要声明。';
+  if(session.mode==='flow')return '每次选择都会进入下一巡，红中始终留在手中。';
+  if(session.phase==='response')return '这是牌桌上唯一暂停等待你的响应时刻。';
+  return `轮到${session.turn===0?'你':'电脑'}行动。牌墙还剩约 ${Math.max(0,session.tail-session.head+1)} 张。`;
+}
+function replayEventText(e){
+  const who=e.seat===0?'你':`电脑${e.seat}`;
+  if(e.type==='deal')return '完成发牌';
+  if(e.type==='draw')return `${who}摸${tileName(e.tile)}${e.kind==='kong'?'（杠后补摸）':''}`;
+  if(e.type==='discard')return `${who}打出${tileName(e.tile)}`;
+  if(e.type==='pass')return `${who}对${tileName(e.tile)}选择过`;
+  if(e.type==='pong')return `${who}碰${tileName(e.tile)}`;
+  if(e.type==='mingkong')return `${who}明杠${tileName(e.tile)}`;
+  if(e.type==='darkkong')return `${who}暗杠${tileName(e.tile)}`;
+  if(e.type==='addedkong')return `${who}补杠${tileName(e.tile)}`;
+  if(e.type==='decision'){
+    if(e.action==='discard')return `${who}打出${tileName(e.chosenTile)}（当时推荐${tileName(e.bestTile)}）`;
+    if(e.action==='response')return `${who}对${tileName(e.tile)}选择${actionNames[e.kind]||e.kind}（推荐${actionNames[e.bestKind]||e.bestKind}）`;
+    return `${who}选择${actionNames[e.kind]||e.kind}${e.tile===undefined?'':tileName(e.tile)}`;
+  }
+  if(e.type==='finish')return e.kind==='win'?`${e.winner===0?'你':`电脑${e.winner}`}自摸胡（${e.reason}）`:`牌墙耗尽，流局`;
+  if(e.type==='scenario')return '载入专项训练场景';
+  return e.type;
+}
+function replayBody(record,reveal=false){
+  const events=(record.events||[]).map((e,i)=>`<div class="replayEvent"><b>${i+1}</b><span>${replayEventText(e)}</span></div>`).join('');
+  const hidden=reveal?`<h3>揭示全局</h3><p>以下信息只用于研究事后牌墙，不参与任何推荐。</p><div class="revealHands">${(record.finalHands||record.initialHands||[]).map((h,i)=>`<div><b>${i===0?'你':`电脑${i}`}</b><div class="mini">${h.map(tile).join('')}</div></div>`).join('')}</div><p>完整牌墙</p><div class="mini revealWall">${(record.wall||[]).map(tile).join('')}</div>`:'';
+  return `<p>${modeNames[record.mode]} · ${record.result?.kind==='win'?'已胡牌':'已结束'} · ${events.length?record.events.length:0} 个事件</p><div class="replayEvents">${events||'<p>没有可回放的事件。</p>'}</div>${hidden}<button class="secondary wide" data-do="revealReplay" data-replay-index="${state.modes.history.indexOf(record)}" data-reveal="${!reveal}">${reveal?'收起全局信息':'揭示全局'}</button>`;
+}
+function showReplay(index,reveal=false){
+  const record=state.modes.history[index];if(!record)return;
+  showDialog('牌局回放',replayBody(record,reveal));
+}
+function showHistory(){
+  const rows=state.modes.history.map((record,i)=>`<button class="historyRow" data-do="showReplay" data-replay-index="${i}"><strong>${modeNames[record.mode]}</strong><span>${record.result?.kind==='win'?'胡牌':'完成'} · ${record.events?.length||0} 个事件</span>${icon('chevron')}</button>`).join('');
+  showDialog('最近回放',rows||'<div class="empty"><h3>还没有完成的牌局</h3><p>完成一次新训练后会出现在这里。</p></div>');
+}
+function modeResultText(session){
+  const result=session.result||{};
+  if(result.kind==='decision'){
+    const chosen=actionNames[result.chosen?.kind]||'过',best=actionNames[result.best?.kind]||'过';
+    return `<h3>${chosen===best?'这次选择合理':'还有更好的选择'}</h3><p>你的选择：<b>${chosen}</b>。当时可见信息下推荐：<b>${best}</b>。</p><p>同样快、差距不超过两张时，会标为接近，不会进入待重练。</p>`;
+  }
+  if(result.kind==='win')return `<h3>${result.winner===0?'你自摸胡了！':`电脑${result.winner}自摸胡了`}</h3><p>${result.reason}。可以打开逐手回放，按当时可见的牌检查自己的选择。</p>`;
+  return `<h3>本局流局</h3><p>牌墙已经用尽，没有一方自摸胡。可以打开逐手回放复盘每次选择。</p>`;
+}
+function renderModeResult(){
+  const session=modeSlot(state.mode).active;completeMode(state.mode,session);persist();nav();
+  game.className=`modePage modeResult mode-${state.mode}`;
+  game.innerHTML=`<div class="eyebrow"><i></i>${modeNames[state.mode]}<i></i></div><h1>${session.mode==='meld'?'专项完成':'牌局结束'}</h1><section class="feedback modeFeedback">${modeResultText(session)}<p>本局共记录 ${session.events.length} 个动作事件。</p></section><div class="after">${btn('modeReplay','查看逐手复盘','secondary')}<button class="primary" data-do="newMode" data-mode="${state.mode}">再来一局 ${icon('next')}</button></div>${btn('modes','返回训练入口','link')}`;
+  window.scrollTo(0,0);
+}
+function renderMode(){
+  modal.close();nav();
+  const mode=state.mode,slot=modeSlot(mode);
+  if(!slot.active)slot.active=Table.create(mode,slot.completed%30);
+  const session=slot.active;
+  if(session.phase==='done')return renderModeResult();
+  modeSelected=null;
+  const view=Table.display(session), hand=view.hands, tiles=view.river;
+  game.className=`modePage mode-${mode}`;
+  const pending=session.pending?.tile;
+  game.innerHTML=`<div class="modeTop"><div class="eyebrow"><i></i>${modeNames[mode]}<i></i></div><p class="modeSubtitle">${modeDescription(session)}</p></div>
+    ${mode==='table'?`<div class="seats"><b>你 · 庄家</b><span>电脑一</span><span>电脑二</span><span>电脑三</span></div>`:''}
+    ${pending!==undefined?`<div class="discardPrompt">对手刚打出 <b>${tileName(pending)}</b></div>`:''}
+    ${modeRiver(tiles)}${modeMelds(view.melds)}${modeHand(hand,true)}<div id="modeActions">${modeActions(session)}</div>
+    <div class="modeFooter">${btn('modes','切换训练','link')} ${btn('rules','查看玩法','link')}</div>`;
+  window.scrollTo(0,0);
+}
+function modeSelectTile(tileValue){
+  if(tileValue===Mahjong.RED)return;
+  modeSelected=modeSelected===tileValue?null:tileValue;
+  document.querySelectorAll('[data-mtile]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mtile===modeSelected)));
+  const cue=$('.modeCue');if(cue)cue.textContent=modeSelected===null?'选择一张普通牌出掉':'已选 '+tileName(modeSelected)+'，确认后继续';
+}
+function modeAction(kind,tileValue){
+  const session=modeSlot(state.mode).active;
+  if(!session)return;
+  const action={kind};
+  if(tileValue!==undefined)action.tile=+tileValue;
+  if(kind==='discard'){
+    if(modeSelected===null){showDialog('还没有选牌','<p>请先选择一张普通牌，再确认出牌。</p>'+btn('close','知道了','primary wide'));return;}
+    action.tile=modeSelected;
+  }
+  try{
+    Table.playerAction(session,action);
+    if(state.mode==='table')Table.advance(session);
+    if(session.phase==='done')completeMode(state.mode,session);
+    modeSelected=null;persist();render();
+  }catch(error){showDialog('这个动作不能执行',`<p>${error.message||'请重新选择。'}</p>${btn('close','返回','primary wide')}`);}
+}
 function render(){
+  if(state.mode)return renderMode();
   modal.close();nav();selected=-1;
   const index=state.answers.length;
   if (index===state.batch.length) return summary();
@@ -1489,7 +2145,12 @@ function summary(){
 }
 function begin(ids){state.batch=ids;state.answers=[];persist();render();}
 const actions={
-  rules:showRules,misses:showMisses,red:showRed,close:()=>modal.close(),
+  rules:showRules,misses:showMisses,red:showRed,close:()=>modal.close(),modes:showModes,classic:leaveMode,history:showHistory,reviewMode:mode=>reviewMode(mode),
+  modeReplay:()=>{
+    const session=modeSlot(state.mode)?.active;
+    const index=session?state.modes.history.findIndex(r=>r.seed===session.seed):-1;
+    if(index>=0)showReplay(index);
+  },
   hint:toggleHint,tip:()=>{tipIndex=(tipIndex+1)%tips.length;showTip();},submit,next:render,
   retry:()=>{state.answers.pop();persist();render();},repeat:()=>begin(state.batch),
   new:()=>{
@@ -1502,6 +2163,14 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b || b.disabled)return;
   if(b.dataset.level!==undefined)return setLevel(+b.dataset.level);
+  if(b.dataset.mtile!==undefined)return modeSelectTile(+b.dataset.mtile);
+  if(b.dataset.maction)return modeAction(b.dataset.maction,b.dataset.actionTile);
+  if(b.dataset.do==='enterMode')return startMode(b.dataset.mode);
+  if(b.dataset.do==='reviewMode')return reviewMode(b.dataset.mode);
+  if(b.dataset.do==='newMode')return askNewMode(b.dataset.mode);
+  if(b.dataset.do==='confirmNewMode')return confirmNewMode(b.dataset.mode);
+  if(b.dataset.do==='showReplay')return showReplay(+b.dataset.replayIndex);
+  if(b.dataset.do==='revealReplay')return showReplay(+b.dataset.replayIndex,b.dataset.reveal==='true');
   if(b.dataset.step)return showNext(...b.dataset.step.split(',').map(Number));
   if(b.dataset.win)return showLayout(...b.dataset.win.split(',').map(Number));
   if(b.dataset.do) return actions[b.dataset.do]();
