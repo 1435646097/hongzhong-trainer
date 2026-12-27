@@ -186,6 +186,31 @@ test('shuffle draws a whole round without repeating base hands and upgrades save
   const paused={start:0,batch:[0],paused:{2:{start:old,batch:[old]}},misses:[old]};
   L.upgrade(paused);assert.equal(paused.paused[2].start,updated);assert.equal(paused.deck.length,470);
 });
+test('local shape guidance catalog covers base forms and transforms',()=>{
+  const examples=[
+    ['23/','open'],['12/','edge'],['13/','gap'],['234/','run3'],['1234/','four'],
+    ['23456/','five'],['22/','pair'],['223/','pairLink'],['2234/','compound'],['2223/','triple']
+  ];
+  for(const [code,kind] of examples)assert.ok(Coach.shapes(M.parse(code)).some(p=>p.kind===kind),`${code} -> ${kind}`);
+  assert.equal(Coach.catalog.length,10);
+  for(const item of Coach.catalog){
+    assert.ok(item.name&&item.recognize&&item.use&&item.tradeoff&&item.caution,item.kind);
+    assert.ok(item.example.length>=2,item.kind);
+  }
+  for(let level=0;level<3;level++)for(let offset=0;offset<L.counts[level];offset++)for(const cycle of [0,1,6,18,42]){
+    const id=L.starts[level]+offset+cycle*L.counts[level],q=L.make(id),patterns=Coach.shapes(q.hand);
+    for(const p of patterns){
+      const info=Coach.guide(p.kind,q.level,p,q.river);
+      assert.ok(info?.recognize&&info.use&&info.tradeoff&&info.caution,`${id}: ${p.kind}`);
+    }
+  }
+  const expert=L.make(L.starts[2]);
+  const open=Coach.guide('open',2,{kind:'open',tiles:[10,11]},[9]);
+  assert.match(open.caution,/本手牌河已见/);
+  assert.match(Coach.guide('open',0).tradeoff,/找候选/);
+  assert.match(Coach.guide('open',1).tradeoff,/进张/);
+  assert.ok(expert.options.length>1);
+});
 test('examples and known ties',()=>{
   const [first]=M.analyze(L.make(0).hand);
   assert.equal(first.total,19);assert.equal(first.tile,8);

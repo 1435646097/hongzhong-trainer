@@ -100,6 +100,10 @@ dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0
  .practice:has(.coach) .question{margin-top:8px}.practice:has(.coach)>.river{margin-top:10px;margin-bottom:24px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Contextual local-shape guidance */
+.shapeActions{display:flex;justify-content:center;gap:6px;margin:7px auto 0}.shapeActions .link{min-height:34px;font-size:14px}
+.shapeCard{border-top:1px solid var(--edge);padding:12px 0 4px;text-align:left}.shapeTitle{display:flex;align-items:center;justify-content:space-between;color:var(--gold)}.shapeTitle span{font-size:12px;color:var(--muted)}.shapeTiles{display:flex;gap:5px;align-items:center;margin:8px 0}.shapeTiles .tile{font-size:30px}.shapeCard p{font-size:14px;line-height:1.65;margin:5px 0 9px;color:#deebe3}.shapeCard p b{display:inline-block;min-width:72px;color:var(--gold);font-weight:600}.shapeMore{margin:8px 0 12px}.shapeMore>summary{color:var(--gold);font-size:14px}.shapeFeedback{border-top:1px solid var(--edge);margin-top:12px;padding-top:12px}.shapeFeedback>strong{color:var(--gold)}.shapeFeedback p{margin:5px 0 2px!important}.shapeFeedback .link{padding-left:0}
+@media(max-width:600px){.shapeActions{gap:2px}.shapeActions .link{font-size:13px;padding:6px}.shapeCard p{font-size:13px}.shapeTiles .tile{font-size:27px}.shapeCard p b{min-width:66px}}
 /* Shared save and login */
 #saveStatus:empty{display:none}
 #saveStatus{position:fixed;right:12px;bottom:9px;z-index:4;color:#c7d9d1;background:#082e30d9;border:1px solid var(--edge);border-radius:20px;padding:4px 10px;font-size:11px;pointer-events:none}#savePanel input{display:block;width:100%;height:48px;border:1px solid var(--edge);border-radius:10px;background:#062d2d;color:var(--text);padding:0 14px;font:inherit}#savePanel input:focus{outline:2px solid var(--gold);outline-offset:2px}.loginError{min-height:1.6em;color:#ffb3a2!important;margin:8px 0!important}#savePanel{max-width:min(92vw,460px);border-radius:20px;background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0}#savePanel::backdrop{background:#001211b8;backdrop-filter:blur(5px)}#savePanel .dialogBody{padding:24px}#savePanel h2{font:700 25px var(--kai);margin-bottom:12px}#savePanel p{line-height:1.7;margin-bottom:18px}#savePanel button{width:100%;margin-top:10px}@media(max-width:550px){#saveStatus{font-size:10px;right:7px;bottom:6px;padding:3px 8px;max-width:80vw;text-align:right}}
@@ -1480,29 +1484,61 @@ if(typeof module!=='undefined')module.exports=Progress;
 const Coach = (() => {
   const M=typeof module!=='undefined'?require('./engine.js'):Mahjong;
   const {RED,name,count}=M;
+  const catalog=[
+    {kind:'open',name:'两面搭子',example:[1,2],recognize:'同花色相邻两张，避开一二和八九这两种边张。',use:'例如二三万可以摸一万或四万，补成顺子。',tradeoff:'自然补牌有两头，通常比夹张多一类机会。',caution:'两头剩余张数未必相同；别只数牌的种类。'},
+    {kind:'edge',name:'边张搭子',example:[0,1],recognize:'一二或八九这样的同花色相邻两张。',use:'一二只等三，八九只等七，补成顺子。',tradeoff:'可接的点数比两面少一头，其他牌形相近时常先比较它。',caution:'红中和整手里已有的组合都可能补足它，不能只凭边张就拆。'},
+    {kind:'gap',name:'夹张（隔张）',example:[2,4],recognize:'同花色两张中间隔一个点数，例如三、五。',use:'摸到中间的四，可以补成顺子。',tradeoff:'自然补牌通常只有中间一种；同速时再和其他打法比剩余张数。',caution:'中间牌若已见，实际机会会减少；整手也可能有其他组法。'},
+    {kind:'run3',name:'三连张',example:[1,2,3],recognize:'同花色连续三个点数，例如二三四。',use:'本身已经能组成一组顺子，也可能和邻近牌重叠成其他拆法。',tradeoff:'先看能否完整保留为一组，再看相邻牌是否形成更有用的搭配。',caution:'重叠拆法会占用不同张数，不能把同一张牌重复算成两组。'},
+    {kind:'four',name:'四连张',example:[0,1,2,3],recognize:'同花色连续四个点数。',use:'去掉一头会留下三张连续牌，能组成顺子。',tradeoff:'比较去掉哪一头后，剩下的牌能否和整手其他牌衔接。',caution:'不能把两种重叠顺子同时当成两组；它们共享牌。'},
+    {kind:'five',name:'五连张',example:[1,2,3,4,5],recognize:'同花色连续五个点数。',use:'摸入合适的一张后，可能拆成两组顺子。',tradeoff:'先找能组成两组的进张，再与整手其他路线比较。',caution:'两组顺子必须各有实际牌张，重叠位置不能复用。'},
+    {kind:'pair',name:'对子',example:[1,1],recognize:'同一点数有两张。',use:'可作普通胡的一对将；摸到第三张时也能组成刻子。',tradeoff:'留作将还是拆一张参与顺子，要看整手还缺什么组。',caution:'对子有用途但不是必须保留；整手牌和七对路线可能改变取舍。'},
+    {kind:'pairLink',name:'对子旁连张',example:[1,1,2],recognize:'对子旁边还有同花色相邻牌，例如二二三。',use:'一张二可和三连成搭子，另一张仍可保留作对子。',tradeoff:'比较保留对子和把多余牌转成顺子搭子的两种可能。',caution:'不要把同一张牌同时算进对子和顺子。'},
+    {kind:'compound',name:'对子叠在连张里',example:[1,2,2,3],recognize:'连续三张中有一个点数重复，例如二二三四。',use:'重复牌可以保留作将，或拆一张参与顺子；摸进第三张时也可考虑刻子。',tradeoff:'先分别试拆，再比较整手离胡距离和进张。',caution:'拆法之间会争用同一张牌，不能把各自的好处简单相加。'},
+    {kind:'triple',name:'刻子旁边有连张',example:[1,1,1,2],recognize:'三张相同牌旁边还有相邻点数。',use:'刻子可保留，也可测试拆出一张与邻牌组成顺子搭子。',tradeoff:'比较保住刻子与拆分后多出的整手路线。',caution:'拆刻子会失去原有完整组，只有整手比较更好时才值得。'}
+  ];
+  const guides=Object.fromEntries(catalog.map(x=>[x.kind,x]));
+  function guide(kind,level=0,pattern=null,river=[]){
+    const item=guides[kind];
+    if(!item)return null;
+    const depth=level===2?'先比较整手离胡距离；同速再数进张的未见张数，并扣掉牌河中已见的牌。':level===1?'先比较整手离胡距离；同速时再比不同进张的剩余张数。':'把它当成找候选的线索，再看整手还缺什么。';
+    let caution=item.caution;
+    if(level===2&&pattern&&river.length){
+      const t=pattern.tiles[0],u=pattern.tiles[1];
+      const candidates=kind==='open'?[t-1,u+1]:kind==='edge'?(t%9===0?[t+2]:[t-1]):kind==='gap'?[t+1]:[];
+      const seen=candidates.filter(x=>x>=0&&x<RED&&Math.floor(x/9)===Math.floor(t/9)&&river.includes(x));
+      if(seen.length)caution+=` 本手牌河已见${seen.map(name).join('、')}，比较时要扣除。`;
+    }
+    return {...item,tradeoff:`${item.tradeoff} ${depth}`,caution};
+  }
   function shapes(hand){
     const c=count(hand), result=[];
     for(let t=0;t<RED;t++){
       if(!c[t])continue;
       const add=(kind,tiles)=>result.push({kind,tiles});
       const rank=t%9;
-      if(rank<8 && c[t+1]){
+      if(c[t]>=2)add('pair',[t,t]);
+      if(rank<8&&c[t+1]){
         const pair=[t,t+1];
         if(rank===0||rank===7)add('edge',pair);else add('open',pair);
-        if(c[t]>=3||c[t+1]>=3)add('triple',pair);
-        if(rank<=6 && c[t+2]){
+        if(c[t]>=2)add('pairLink',[t,t,t+1]);
+        if(c[t+1]>=2)add('pairLink',[t,t+1,t+1]);
+        if(c[t]>=3)add('triple',[t,t,t,t+1]);
+        if(c[t+1]>=3)add('triple',[t,t+1,t+1,t+1]);
+        if(rank<=6&&c[t+2]){
           const run=[...pair,t+2];
-          if(run.some(x=>c[x]>=2))add('compound',run);
-          if(rank<=5 && c[t+3]){
+          add('run3',run);
+          if(run.some(x=>c[x]>=2))add('compound',[...run,run.find(x=>c[x]>=2)]);
+          if(rank<=5&&c[t+3]){
             add('four',[...run,t+3]);
-            if(rank<=4 && c[t+4])add('five',[...run,t+3,t+4]);
+            if(rank<=4&&c[t+4])add('five',[...run,t+3,t+4]);
           }
         }
       }
-      if(rank<=6 && !c[t+1] && c[t+2])add('gap',[t,t+2]);
+      if(rank<=6&&!c[t+1]&&c[t+2])add('gap',[t,t+2]);
     }
     return result;
   }
+
   const only=(a,b)=>a.draws.filter(d=>!b.draws.some(x=>x.tile===d.tile));
   function relevant(patterns,a,b){
     const focus=new Set([a.tile,b.tile,...only(a,b).map(d=>d.tile),...only(b,a).map(d=>d.tile)]);
@@ -1596,7 +1632,7 @@ const Coach = (() => {
     });
     return `${prefix}，就能凑成${groups.length===7?'七对':'四组加一对将'}：${parts.join(' · ')}。`;
   }
-  return {shapes,relevant,seven,hint,contrast,route};
+  return {catalog,guide,shapes,relevant,seven,hint,contrast,route};
 })();
 if(typeof module!=='undefined')module.exports=Coach;
 
@@ -1788,6 +1824,37 @@ function showRules(){
   <h3>三个新训练</h3><p>碰杠专项一次只判断碰、明杠、暗杠、补杠或过；连续摸打会让你的每次选择影响下一巡；四人实战和三家电脑打一手完整牌局，牌局中不显示推荐，结束后可以逐手复盘。每个入口各自保存一局未完成牌局，最近十局回放可以揭示全局信息。</p>
   <h3>怎么胡牌？</h3><p>普通胡要四组加一对将。三张同花色连号是顺子，三张一样是刻子，任意一对都能做将。七对也能胡，未声明碰或杠的四张相同牌算两对。红中可以变成任意牌，但始终留在手中，不能打、碰或杠。</p>
   <h3>怎么判对错？</h3><p>先比最快还要摸几张才能胡，再比能让你离胡牌更近的牌（进张）有多少张。能直接听牌优先，同样好的打法都算对。</p><p>例如留二三万，能接一万、四万和红中。每种 4 张，减去手上、刚打出和牌河里的牌，就是未见张数。别人手里也可能有这些牌。</p><p>只看快听快胡，不算特殊胡法、得分或对手打法。</p>`);
+}
+function shapeCard(pattern,level,river=[],example=false){
+  const item=Coach.guide(pattern.kind,level,pattern,river);
+  if(!item)return '';
+  return `<article class="shapeCard"><div class="shapeTitle"><strong>${item.name}</strong><span>${example?'牌例':'本手'}</span></div><div class="shapeTiles">${pattern.tiles.map(tile).join('')}</div>
+    <p><b>怎么认</b>${item.recognize}</p><p><b>有什么用</b>${item.use}</p><p><b>常见取舍</b>${item.tradeoff}</p><p><b>注意</b>${item.caution}</p></article>`;
+}
+function showShapes(){
+  let [first,second]=lesson.options;
+  if(game.classList.contains('answered')){
+    const chosen=lesson.options.find(o=>o.tile===state.answers.at(-1)?.t);
+    if(chosen){first=chosen.best?chosen:lesson.options.find(o=>o.best)||chosen;second=chosen.best?lesson.options.find(o=>!o.best)||lesson.options.find(o=>o!==chosen):chosen;}
+  }
+  const patterns=Coach.relevant(Coach.shapes(lesson.hand),first,second);
+  const current=patterns.length?shapeCard(patterns[0],lesson.level,lesson.river)+
+    (patterns.length>1?`<details class="shapeMore"><summary>展开本手其他 ${patterns.length-1} 种相关组合</summary>${patterns.slice(1).map(p=>shapeCard(p,lesson.level,lesson.river)).join('')}</details>`:''):
+    '<p>这两种候选出牌没有明显对应的局部牌形。可以看完整目录，或继续按整手牌比较。</p>';
+  showDialog('看本手牌形',`<p>这些局部结构可以帮你找候选路线；最终仍要比较整手牌。${lesson.level===2?'高手题还要扣掉牌河里已见的牌。':''}</p>${current}${btn('shapeIndex','查看完整牌形索引','secondary wide')}${btn('close','回到手牌','primary wide')}`);
+}
+function showShapeIndex(){
+  const cards=Coach.catalog.map(item=>shapeCard({kind:item.kind,tiles:item.example},lesson.level,[],true)).join('');
+  showDialog('局部牌形索引',`<p>先认识常见结构，再把它放回整手牌比较。例子只展示局部形状，不保证它在每手牌里都应保留。</p>${cards}${btn('shapes','回看本手相关牌形','secondary wide')}${btn('close','回到手牌','primary wide')}`);
+}
+function shapeFeedback(best,other){
+  const patterns=Coach.relevant(Coach.shapes(lesson.hand),best,other), pattern=patterns[0];
+  if(!pattern)return `<aside class="shapeFeedback"><strong>整手复盘</strong><p>本手没有明显局部口诀可直接套用；按整手离胡距离和进张比较。</p>${btn('shapes','查看本手牌形','link')}</aside>`;
+  const item=Coach.guide(pattern.kind,lesson.level,pattern,lesson.river);
+  const result=best.left<other.left
+    ?`整手比较后，打${tileName(best.tile)}更快，${leftText(best)}。`
+    :`两种都${best.left===1?'能听牌':'离胡一样近'}；打${tileName(best.tile)}有 ${best.total} 张进张，打${tileName(other.tile)}有 ${other.total} 张。`;
+  return `<aside class="shapeFeedback"><strong>这手的局部线索：${item.name}</strong><p>${item.use} ${result}局部口诀只帮忙找路线，不能代替整手比较。</p>${btn('shapes','展开本手牌形说明','link')}</aside>`;
 }
 function showRed(){
   const data=Mahjong.examples(lesson.hand);
@@ -2033,7 +2100,7 @@ function render(){
   game.className='practice';
   const instruction=['选一张牌打出，尽快听牌或胡牌','同样快能胡，哪种打法进张最多？'][lesson.level];
   game.innerHTML=`${levelTabs()}${progress(index)}<section class="question"><h1>这手牌，打哪张？</h1>${lesson.level===2?expertTip():`<p>${instruction}</p>`}</section>${riverView(lesson)}
-    ${drawHand()}<div id="actions"><div class="cue" aria-live="polite"></div>${btn('submit','确认出牌 '+icon('next'),'primary')}</div>
+    ${drawHand()}<div class="shapeActions">${btn('shapes',icon('book')+'看牌形','link')}${btn('shapeIndex','牌形索引','link')}</div><div id="actions"><div class="cue" aria-live="polite"></div>${btn('submit','确认出牌 '+icon('next'),'primary')}</div>
     ${lesson.level===0?'<aside class="tip"></aside>':''}${state.review?btn('resume','返回原练习','link'):''}`;
   updateSelection();if(lesson.level===0)showTip();window.scrollTo(0,0);
 }
@@ -2129,7 +2196,7 @@ function submit(){
   const why=best.left<other.left ? `打${tileName(best.tile)}${best.left===1?'现在就能听牌':'离胡更近'}，打${tileName(other.tile)}最快还要摸 ${other.left} 张才能胡。` : `两种打法${best.left===1?'都能听牌':'离胡一样近'}，打${tileName(best.tile)}多留了 ${best.total-other.total} 张${best.left===1?'能胡的牌':'进张'}。`;
   const feedback=lesson.level===2?expertReview(best,other):`<h3>${icon('light')}${lesson.title}</h3><p>${lesson.text}</p><p>${lesson.level&&best.left===other.left?compareDraws(best,other):why}${ties.length?` 打${ties.map(o=>tileName(o.tile)).join('、')}也算对。`:''}</p>`;
   $('#actions').outerHTML=`<section class="feedback" aria-live="polite">${feedback}
-  ${detail(best,chosen.best?'你的选择':'推荐',lesson.level!==2)}${detail(other,chosen.best?'对比':'你的选择',false)}
+  ${shapeFeedback(best,other)}${detail(best,chosen.best?'你的选择':'推荐',lesson.level!==2)}${detail(other,chosen.best?'对比':'你的选择',false)}
   ${ties.length?`<details class="tied"><summary>查看其他同样好的打法</summary>${ties.map(o=>detail(o,'并列',false)).join('')}</details>`:''}</section>
   <div class="after">${btn('retry',icon('repeat')+' 再试一次','secondary')}${btn('next',(state.answers.length===state.batch.length?'本组小结':'下一题')+' '+icon('next'),'primary')}</div>`;
   window.scrollTo(0,0);
@@ -2145,7 +2212,7 @@ function summary(){
 }
 function begin(ids){state.batch=ids;state.answers=[];persist();render();}
 const actions={
-  rules:showRules,misses:showMisses,red:showRed,close:()=>modal.close(),modes:showModes,classic:leaveMode,history:showHistory,reviewMode:mode=>reviewMode(mode),
+  rules:showRules,misses:showMisses,red:showRed,shapes:showShapes,shapeIndex:showShapeIndex,close:()=>modal.close(),modes:showModes,classic:leaveMode,history:showHistory,reviewMode:mode=>reviewMode(mode),
   modeReplay:()=>{
     const session=modeSlot(state.mode)?.active;
     const index=session?state.modes.history.findIndex(r=>r.seed===session.seed):-1;

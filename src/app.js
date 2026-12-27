@@ -50,6 +50,37 @@ function showRules(){
   <h3>怎么胡牌？</h3><p>普通胡要四组加一对将。三张同花色连号是顺子，三张一样是刻子，任意一对都能做将。七对也能胡，未声明碰或杠的四张相同牌算两对。红中可以变成任意牌，但始终留在手中，不能打、碰或杠。</p>
   <h3>怎么判对错？</h3><p>先比最快还要摸几张才能胡，再比能让你离胡牌更近的牌（进张）有多少张。能直接听牌优先，同样好的打法都算对。</p><p>例如留二三万，能接一万、四万和红中。每种 4 张，减去手上、刚打出和牌河里的牌，就是未见张数。别人手里也可能有这些牌。</p><p>只看快听快胡，不算特殊胡法、得分或对手打法。</p>`);
 }
+function shapeCard(pattern,level,river=[],example=false){
+  const item=Coach.guide(pattern.kind,level,pattern,river);
+  if(!item)return '';
+  return `<article class="shapeCard"><div class="shapeTitle"><strong>${item.name}</strong><span>${example?'牌例':'本手'}</span></div><div class="shapeTiles">${pattern.tiles.map(tile).join('')}</div>
+    <p><b>怎么认</b>${item.recognize}</p><p><b>有什么用</b>${item.use}</p><p><b>常见取舍</b>${item.tradeoff}</p><p><b>注意</b>${item.caution}</p></article>`;
+}
+function showShapes(){
+  let [first,second]=lesson.options;
+  if(game.classList.contains('answered')){
+    const chosen=lesson.options.find(o=>o.tile===state.answers.at(-1)?.t);
+    if(chosen){first=chosen.best?chosen:lesson.options.find(o=>o.best)||chosen;second=chosen.best?lesson.options.find(o=>!o.best)||lesson.options.find(o=>o!==chosen):chosen;}
+  }
+  const patterns=Coach.relevant(Coach.shapes(lesson.hand),first,second);
+  const current=patterns.length?shapeCard(patterns[0],lesson.level,lesson.river)+
+    (patterns.length>1?`<details class="shapeMore"><summary>展开本手其他 ${patterns.length-1} 种相关组合</summary>${patterns.slice(1).map(p=>shapeCard(p,lesson.level,lesson.river)).join('')}</details>`:''):
+    '<p>这两种候选出牌没有明显对应的局部牌形。可以看完整目录，或继续按整手牌比较。</p>';
+  showDialog('看本手牌形',`<p>这些局部结构可以帮你找候选路线；最终仍要比较整手牌。${lesson.level===2?'高手题还要扣掉牌河里已见的牌。':''}</p>${current}${btn('shapeIndex','查看完整牌形索引','secondary wide')}${btn('close','回到手牌','primary wide')}`);
+}
+function showShapeIndex(){
+  const cards=Coach.catalog.map(item=>shapeCard({kind:item.kind,tiles:item.example},lesson.level,[],true)).join('');
+  showDialog('局部牌形索引',`<p>先认识常见结构，再把它放回整手牌比较。例子只展示局部形状，不保证它在每手牌里都应保留。</p>${cards}${btn('shapes','回看本手相关牌形','secondary wide')}${btn('close','回到手牌','primary wide')}`);
+}
+function shapeFeedback(best,other){
+  const patterns=Coach.relevant(Coach.shapes(lesson.hand),best,other), pattern=patterns[0];
+  if(!pattern)return `<aside class="shapeFeedback"><strong>整手复盘</strong><p>本手没有明显局部口诀可直接套用；按整手离胡距离和进张比较。</p>${btn('shapes','查看本手牌形','link')}</aside>`;
+  const item=Coach.guide(pattern.kind,lesson.level,pattern,lesson.river);
+  const result=best.left<other.left
+    ?`整手比较后，打${tileName(best.tile)}更快，${leftText(best)}。`
+    :`两种都${best.left===1?'能听牌':'离胡一样近'}；打${tileName(best.tile)}有 ${best.total} 张进张，打${tileName(other.tile)}有 ${other.total} 张。`;
+  return `<aside class="shapeFeedback"><strong>这手的局部线索：${item.name}</strong><p>${item.use} ${result}局部口诀只帮忙找路线，不能代替整手比较。</p>${btn('shapes','展开本手牌形说明','link')}</aside>`;
+}
 function showRed(){
   const data=Mahjong.examples(lesson.hand);
   const groups=['顺子','刻子','将'].map(kind=>data.filter(x=>x.kind===kind));
@@ -294,7 +325,7 @@ function render(){
   game.className='practice';
   const instruction=['选一张牌打出，尽快听牌或胡牌','同样快能胡，哪种打法进张最多？'][lesson.level];
   game.innerHTML=`${levelTabs()}${progress(index)}<section class="question"><h1>这手牌，打哪张？</h1>${lesson.level===2?expertTip():`<p>${instruction}</p>`}</section>${riverView(lesson)}
-    ${drawHand()}<div id="actions"><div class="cue" aria-live="polite"></div>${btn('submit','确认出牌 '+icon('next'),'primary')}</div>
+    ${drawHand()}<div class="shapeActions">${btn('shapes',icon('book')+'看牌形','link')}${btn('shapeIndex','牌形索引','link')}</div><div id="actions"><div class="cue" aria-live="polite"></div>${btn('submit','确认出牌 '+icon('next'),'primary')}</div>
     ${lesson.level===0?'<aside class="tip"></aside>':''}${state.review?btn('resume','返回原练习','link'):''}`;
   updateSelection();if(lesson.level===0)showTip();window.scrollTo(0,0);
 }
@@ -390,7 +421,7 @@ function submit(){
   const why=best.left<other.left ? `打${tileName(best.tile)}${best.left===1?'现在就能听牌':'离胡更近'}，打${tileName(other.tile)}最快还要摸 ${other.left} 张才能胡。` : `两种打法${best.left===1?'都能听牌':'离胡一样近'}，打${tileName(best.tile)}多留了 ${best.total-other.total} 张${best.left===1?'能胡的牌':'进张'}。`;
   const feedback=lesson.level===2?expertReview(best,other):`<h3>${icon('light')}${lesson.title}</h3><p>${lesson.text}</p><p>${lesson.level&&best.left===other.left?compareDraws(best,other):why}${ties.length?` 打${ties.map(o=>tileName(o.tile)).join('、')}也算对。`:''}</p>`;
   $('#actions').outerHTML=`<section class="feedback" aria-live="polite">${feedback}
-  ${detail(best,chosen.best?'你的选择':'推荐',lesson.level!==2)}${detail(other,chosen.best?'对比':'你的选择',false)}
+  ${shapeFeedback(best,other)}${detail(best,chosen.best?'你的选择':'推荐',lesson.level!==2)}${detail(other,chosen.best?'对比':'你的选择',false)}
   ${ties.length?`<details class="tied"><summary>查看其他同样好的打法</summary>${ties.map(o=>detail(o,'并列',false)).join('')}</details>`:''}</section>
   <div class="after">${btn('retry',icon('repeat')+' 再试一次','secondary')}${btn('next',(state.answers.length===state.batch.length?'本组小结':'下一题')+' '+icon('next'),'primary')}</div>`;
   window.scrollTo(0,0);
@@ -406,7 +437,7 @@ function summary(){
 }
 function begin(ids){state.batch=ids;state.answers=[];persist();render();}
 const actions={
-  rules:showRules,misses:showMisses,red:showRed,close:()=>modal.close(),modes:showModes,classic:leaveMode,history:showHistory,reviewMode:mode=>reviewMode(mode),
+  rules:showRules,misses:showMisses,red:showRed,shapes:showShapes,shapeIndex:showShapeIndex,close:()=>modal.close(),modes:showModes,classic:leaveMode,history:showHistory,reviewMode:mode=>reviewMode(mode),
   modeReplay:()=>{
     const session=modeSlot(state.mode)?.active;
     const index=session?state.modes.history.findIndex(r=>r.seed===session.seed):-1;

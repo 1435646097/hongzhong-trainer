@@ -15,10 +15,14 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
       const answer=async best=>{
         const i=await p.evaluate(best=>lesson.hand.indexOf(options.find(o=>o.best===best).tile),best);
         await p.locator('.piece').nth(i).click();await act('submit');await fits();
+        assert.equal(await p.locator('.shapeFeedback').count(),1);
       };
       await p.goto(url);await fits();
-      assert.ok(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes('radial-gradient')),'felt background CSS should load');
+      assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes('radial-gradient')),true,'felt background CSS should load');
       assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.hand')).display),'grid','hand layout CSS should load');
+      await act('shapes');assert.equal(await p.locator('#dialogTitle').innerText(),'看本手牌形');assert.ok(await p.locator('.shapeCard').count()>0);await fits();
+      await p.locator('dialog [data-do="shapeIndex"]').click();assert.equal(await p.locator('#dialogTitle').innerText(),'局部牌形索引');assert.equal(await p.locator('.shapeCard').count(),10);await fits();
+      await p.locator('dialog [data-do="shapes"]').click();await act('close');
       const level=i=>p.locator(`[data-level="${i}"]`).click();
       assert.equal(await p.locator('.riverTiles .tile').count(),12);
       const round=await p.evaluate(()=>[...state.batch,...state.deck]);
@@ -45,7 +49,9 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
       // Load a pre-expansion session with a known listening and two-step hand.
       await p.evaluate(()=>localStorage.setItem(storageKey,JSON.stringify({start:5760,batch:[5760,5761,5762,5763,5764],answers:[],paused:{},misses:[],review:false})));
       await p.reload();assert.equal(await p.evaluate(()=>state.deck.length),495);
-      await shot('expert');await level(1);await answer(true);await act('next');
+      await shot('expert');await level(1);
+      await act('shapes');assert.equal(await p.locator('#dialogTitle').innerText(),'看本手牌形');await act('close');
+      await answer(true);await act('next');
       await level(2);assert.equal(await p.evaluate(()=>state.answers.length),0);
       assert.equal(await p.locator('.piece').count(),14);
       assert.ok(await p.locator('[data-do=submit]').isDisabled());
@@ -57,6 +63,7 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
       assert.match(await p.locator('.feedback').innerText(),/试着这样拆/);await act('retry');
       await answer(false);await shot('wrong');
       assert.equal(await p.locator('.detail[open]').count(),0);
+      await p.locator('.shapeFeedback [data-do="shapes"]').click();assert.equal(await p.locator('#dialogTitle').innerText(),'看本手牌形');await p.locator('dialog .dialogHead [data-do="close"]').click();
       assert.deepEqual(await p.locator('.mathRow b').allTextContents(),['3 张','2 张']);
       await p.locator('.detail summary').first().click();await p.locator('[data-win]').first().click();await shot('layout');await act('close');await act('next');
       await act('misses');await act('review');await act('hint');await answer(true);await act('next');await act('resume');
@@ -76,6 +83,7 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
       assert.equal(await p.evaluate(()=>state.deck.length),490);
       await level(1);assert.equal(await p.evaluate(()=>state.answers.length),1);
       await level(0);assert.equal(await p.evaluate(()=>lesson.level),0);
+      await act('shapes');assert.equal(await p.locator('#dialogTitle').innerText(),'看本手牌形');await act('close');
       assert.equal(await p.evaluate(()=>state.answers.length),0);
       assert.ok(await p.evaluate(()=>state.batch.every(id=>Lessons.levelOf(id)===0)));
       await p.evaluate(()=>localStorage.setItem(storageKey,JSON.stringify({start:5,batch:[5,6,7,8,9],answers:[{t:26,correct:true}],misses:[0],review:false})));
