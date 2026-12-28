@@ -159,20 +159,32 @@ sudo crontab -e
 
 ## 7. 更新版本
 
-```bash
-cd /opt/hongzhong-trainer
-git pull
-npm ci
-npm run build
-sudo chown -R hongzhong:hongzhong /opt/hongzhong-trainer
-sudo systemctl restart hongzhong-trainer
-```
+本项目当前 VPS 目录不是 Git 工作树，统一使用仓库中的发布脚本传输一个**不含 `data/` 和 `node_modules/` 的 Git 归档**，再由服务器上的 `sudo` 安装脚本完成备份、更新、构建和重启。这样不会把本地未提交文件带上，也不会覆盖真实进度。
 
-更新前先备份：
+本机已经配置的 SSH 别名是 `hongzhong-trainer-vps`，对应服务器 `ubuntu@106.55.137.4` 和本机专用 key。以后每次推送 GitHub 后，在项目根目录用 Git Bash 执行：
 
 ```bash
-sudo /usr/local/sbin/hongzhong-backup-progress
+bash deploy/publish-vps.sh HEAD
 ```
+
+脚本会显示一条完整的 `ssh -tt ... sudo bash ...` 命令。复制并执行它，在本机终端输入一次 VPS 的 sudo 密码。不要把密码写进脚本、项目文件或聊天。安装脚本会按以下顺序工作：
+
+1. 校验归档 SHA-256，并拒绝包含 `data/` 的归档；
+2. 执行 `/usr/local/sbin/hongzhong-backup-progress` 备份现有进度；
+3. 只复制应用文件，保留现有 `data/progress.json`；
+4. 执行 `npm ci --omit=dev`、`npm run build`；
+5. 检查新页面标记，重启 `hongzhong-trainer`，并检查本机 `127.0.0.1:8108`。
+
+发布后检查公网入口：
+
+```bash
+curl -sSI http://106.55.137.4/
+curl -fsS http://106.55.137.4/ | grep '看本手牌形'
+```
+
+如果发布脚本或备份失败，应停止，不要手动删除 `data/`、备份或环境文件。脚本文件为 `deploy/publish-vps.sh` 和 `deploy/install-vps-release.sh`。
+
+若服务器是全新部署或远端目录重新变成 Git 工作树，才使用 Git clone/pull 方式；当前这台 VPS 以后按上面的归档方式发布。
 
 ## 当前部署的安全边界
 
