@@ -21,6 +21,8 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
       assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes('radial-gradient')),true,'felt background CSS should load');
       assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.hand')).display),'grid','hand layout CSS should load');
       await act('shapes');assert.equal(await p.locator('#dialogTitle').innerText(),'看本手牌形');assert.ok(await p.locator('.shapeCard').count()>0);await fits();
+      const shapeButton=await p.locator('.shapeActions [data-do="shapes"]').evaluate(el=>({height:el.getBoundingClientRect().height,border:parseFloat(getComputedStyle(el).borderTopWidth),label:el.innerText}));
+      assert.ok(shapeButton.height>=40,`shape button height at ${width}: ${shapeButton.height}`);assert.ok(shapeButton.border>=1);assert.equal(shapeButton.label,'看牌形');
       await p.locator('dialog [data-do="shapeIndex"]').click();assert.equal(await p.locator('#dialogTitle').innerText(),'局部牌形索引');assert.equal(await p.locator('.shapeCard').count(),10);await fits();
       await p.locator('dialog [data-do="shapes"]').click();await act('close');
       const level=i=>p.locator(`[data-level="${i}"]`).click();
