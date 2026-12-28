@@ -51,12 +51,20 @@ cd "$PROJECT"
 
 grep -q '看本手牌形' index.html || { echo 'Built page lacks the new feature marker.' >&2; exit 1; }
 systemctl restart "$SERVICE"
-for attempt in 1 2 3 4 5; do
-  systemctl is-active --quiet "$SERVICE" && break
+ready=0
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  if systemctl is-active --quiet "$SERVICE" && \
+    curl --fail --silent --show-error --max-time 3 http://127.0.0.1:8108/ 2>/dev/null | grep -q '看本手牌形'; then
+    ready=1
+    break
+  fi
   sleep 1
 done
-systemctl is-active --quiet "$SERVICE" || { systemctl status "$SERVICE" --no-pager; exit 1; }
-curl --fail --silent --show-error http://127.0.0.1:8108/ | grep -q '看本手牌形'
+if [ "$ready" -ne 1 ]; then
+  systemctl status "$SERVICE" --no-pager
+  echo 'Service did not become ready with the expected page.' >&2
+  exit 1
+fi
 
 printf 'Deployment complete.\n'
 printf 'commit marker: %s\n' "$SHORT_COMMIT"
