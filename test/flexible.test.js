@@ -30,6 +30,13 @@ test('the shared 13-tile example exposes all five winning tiles, including red',
   }
 });
 
+test('drawing one man completes the example hand as a win, not a discard decision',()=>{
+  const winning=[...hand,parse('1')[0]];
+  assert.equal(winning.length,14);
+  assert.equal(canWin(winning),true);
+  assert.ok(Flexible.layouts(winning).length>0);
+});
+
 test('one hand can retain distinct standard and seven-pairs layouts',()=>{
   const solutions=Flexible.layouts(parse('11223344556677'));
   assert.ok(solutions.some(layout=>layout.every(group=>group.kind==='七对')));
