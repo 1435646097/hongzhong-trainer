@@ -179,7 +179,7 @@ bash deploy/publish-vps.sh HEAD
 2. 执行 `/usr/local/sbin/hongzhong-backup-progress` 备份现有进度；
 3. 只复制应用文件，保留现有 `data/progress.json`；
 4. 执行 `npm ci --omit=dev`、`npm run build`；
-5. 检查新页面标记，重启 `hongzhong-trainer`，对本机 HTTP 服务最多重试 10 秒后再判定启动成功。
+5. 检查生成页同时包含「看本手牌形」和「牌型变化训练」标记，重启 `hongzhong-trainer`，对本机 HTTP 服务最多重试 10 秒后再判定启动成功。
 
 发布后核对备份时间早于更新、进度保留、环境文件未覆盖、Node 与 Caddy 均为 active，且 Node 仅监听 `127.0.0.1:8108`。核对公网首页 HTTP 200、登录框正常、匿名 `/api/progress` 为 401；比对本机 Node 和公网响应与目标 `index.html` 经 `serve.js` 注入 `data-shared` 后的内容。不要用真实密码做 HTTP 测试。
 

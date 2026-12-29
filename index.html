@@ -111,6 +111,10 @@ dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0
 .modePage{padding-top:clamp(18px,4vh,48px)}.modeTop{margin-bottom:20px}.modeSubtitle{color:var(--muted);font-size:16px}.modePage h1{font-size:clamp(36px,4.2vw,62px)}.modeHand{max-width:920px;margin:22px auto 0}.modeHand .piece{font-size:clamp(11px,1vw,15px)}.modeHand .piece[aria-pressed=true] .tile{outline:3px solid #fbd381;transform:translateY(-12%)}.modeActions{margin:24px auto 0}.modeCue,.responseHint{color:var(--muted);min-height:30px;margin-bottom:12px}.modeChoices{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:14px auto;max-width:760px}.modeChoices .modeAction{min-width:150px}.modeRiver{margin:18px auto 24px}.modeFooter{margin-top:28px}.modeFooter .link{margin:0 8px}.modeMelds{}.meldRow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;color:var(--muted);margin:12px auto}.meldGroup{display:flex;align-items:center;gap:3px;padding:5px 8px;background:#062e2e99;border:1px solid var(--edge);border-radius:10px}.meldGroup .tile{font-size:30px}.meldGroup small{color:var(--gold);margin-left:4px}.discardPrompt{display:inline-block;padding:8px 16px;border:1px solid #efd39a66;background:#70472d66;border-radius:20px;color:#e9d8b9;margin:8px auto}.discardPrompt b{color:var(--gold)}.seats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:12px auto;color:var(--muted)}.seats>*{border:1px solid var(--edge);border-radius:16px;padding:4px 12px}.seats b{color:var(--gold);background:#5c452766}.modeCard{max-width:460px;margin:12px auto;padding:16px 18px;text-align:left;border:1px solid var(--edge);border-radius:16px;background:#092e2ebb}.modeCard h3{color:var(--gold);font-size:20px}.modeCard p{font-size:14px;margin:3px 0}.modeCard small{color:#9dbdb3}.modeCard .wide{margin:12px 0 4px}.modeCard>.link{width:100%;padding:8px}.modeFeedback{margin-top:26px}.historyRow{width:100%;display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--edge);text-align:left}.historyRow strong{color:var(--gold)}.historyRow span{margin-left:auto;color:var(--muted);font-size:13px}.historyRow .icon{width:16px}.replayEvents{max-height:45vh;overflow:auto;margin:10px 0 16px}.replayEvent{display:flex;gap:12px;border-top:1px solid var(--edge);padding:8px 0;color:#dfebe3}.replayEvent b{color:var(--gold);min-width:26px;text-align:right}.replayEvent span{flex:1}.revealHands>div{border-top:1px solid var(--edge);padding:8px 0}.revealWall{display:flex;flex-wrap:wrap;gap:3px}.revealWall .tile{font-size:24px}.modePage .after{margin-top:28px}
 @media(max-width:900px){.modeHand{max-width:570px;gap:22px 6px}.modeHand .piece{font-size:12px}.modeChoices .modeAction{min-width:130px}.seats{font-size:13px}}
 @media(max-width:550px){.modePage{padding-top:16px}.modeSubtitle{font-size:14px}.modeHand{margin-top:14px;gap:16px 4px}.modeHand .piece{font-size:11px}.modeHand .piece .tile{font-size:min(11.8vw,72px)}.modeChoices{gap:8px}.modeChoices .modeAction{min-width:calc(50% - 4px);height:48px;font-size:16px;padding:0 8px}.modeCue,.responseHint{font-size:14px}.meldGroup .tile{font-size:24px}.modeCard{padding:13px}.modeCard h3{font-size:18px}.historyRow{font-size:14px}}
+/* Flexible hand-recombination practice (ephemeral; independent of saved progress). */
+dialog:has(.flexPanel){max-width:min(95vw,920px)}.flexEntry{max-width:460px;margin:20px auto 8px;padding:16px;border:1px solid #f5d29680;border-radius:16px;background:#092e2ebb}.flexEntry h3{color:var(--gold)}.flexEntry p{font-size:14px;margin:4px 0 10px}.flexTabs{position:sticky;top:70px;z-index:1;display:flex;gap:6px;overflow:auto;background:#103c38;padding:8px 0 10px;border-bottom:1px solid var(--edge)}.flexTabs button{flex:none;min-height:38px;padding:0 13px;border:1px solid var(--edge);border-radius:20px;color:#d6e5dc;font-size:14px}.flexTabs .active{background:var(--gold);color:#153d35;font-weight:700}.flexTabs .flexBack{margin-left:auto}.flexPanel{text-align:left}.flexPanel>h2{font:700 23px var(--kai);color:var(--gold);margin:0 0 8px}.flexPanel>p{font-size:14px;line-height:1.7;margin:7px 0 14px}.flexHand{display:flex;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:7px;margin:15px auto 20px}.flexHandTile{display:flex;flex-direction:column;align-items:center;gap:4px}.flexHandTile .tile{font-size:42px}.flexHandTile small{font-size:11px;color:var(--muted)}.flexPanel h3{font-size:16px;color:var(--gold);margin:18px 0 9px}.flexCount{color:var(--gold)!important;text-align:center}.flexChoices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 18px}.flexChoice{display:flex;min-width:0;min-height:73px;flex-direction:column;gap:4px;padding:5px 2px;border:1px solid var(--edge);border-radius:10px;background:#082e2c;color:var(--text)}.flexChoice .tile,.flexResultTiles .tile{font-size:32px}.flexChoice small,.flexResultTiles small{font-size:10px;color:var(--muted);white-space:nowrap}.flexChoice.chosen{border-color:#ffe0a0;background:#8a673b80;box-shadow:inset 0 0 0 1px var(--gold)}.flexChoice:disabled{opacity:.3}.flexMenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.flexMenu button{text-align:left;align-items:flex-start;flex-direction:column;gap:5px;padding:14px;border:1px solid var(--edge);border-radius:14px;background:#092e2ebb}.flexMenu b{font-size:16px;color:var(--gold)}.flexMenu span{font-size:13px;line-height:1.6;color:var(--muted)}.flexNote{font-size:13px!important;color:var(--muted)!important}.flexResult{margin-top:12px;padding:13px;border:1px solid var(--edge);border-radius:14px;background:#082e2c}.flexResult>strong{color:var(--gold)}.flexResult>p{margin:4px 0 10px;font-size:13px}.flexResultTiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.flexResultTiles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--edge);border-radius:9px;background:#0d3835}.flexResultTiles .right{border-color:#6ed7a2}.flexResultTiles .missed{border-color:var(--gold)}.flexResultTiles .wrong{border-color:#ec8d7b}.flexLayouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.flexLayout{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:11px;border:1px solid var(--edge);border-radius:12px;background:#082e2c;text-align:left}.flexLayout.selected{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}.flexLayout>strong{color:var(--gold);font-size:14px}.flexGroup{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:5px;padding-top:5px;border-top:1px solid #ffffff12}.flexGroup>b{font-size:12px;color:var(--muted)}.flexGroupTiles{display:flex;gap:3px}.flexGroupTiles .tile{font-size:24px}.flexGroup>small{grid-column:2;color:#f0d296;font-size:11px}.flexDiscardList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}.flexDiscard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:1px solid var(--edge);border-radius:10px;background:#082e2c;text-align:left}.flexDiscard b{color:var(--gold);font-size:13px}.flexDiscard span{color:var(--muted);font-size:12px;line-height:1.5}.flexDiscard.best{border-color:#75d6aa}.flexDiscard.selected{box-shadow:inset 0 0 0 1px var(--gold);background:#64512f55}.sandboxHand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:12px 0}.sandboxTile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;border:1px solid transparent;border-radius:9px}.sandboxTile .tile{font-size:35px}.sandboxTile small{font-size:10px;color:var(--muted)}.sandboxTile.selected{border-color:var(--gold);background:#8a673b70}.sandboxTile.grouped{opacity:.58}.sandboxActions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0}.sandboxActions .secondary{min-width:0;height:42px;padding:0 13px;font-size:14px;letter-spacing:0}.sandboxActions .link{font-size:13px}.sandboxGroup{display:flex;align-items:center;gap:6px;margin:7px 0;padding:8px;border:1px solid var(--edge);border-radius:10px}.sandboxGroup>div{display:flex;align-items:center;gap:6px;flex:1;min-width:0;flex-wrap:wrap}.sandboxGroup>div>strong{color:var(--gold);font-size:12px}.sandboxGroup .tile{font-size:25px}.sandboxGroup small{color:var(--muted);font-size:11px}.sandboxGroup>button{padding:7px;border:1px solid var(--edge);border-radius:8px;font-size:11px}.sandboxPalette{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.paletteItem{display:flex;align-items:center;gap:3px;padding:4px;border:1px solid var(--edge);border-radius:8px}.paletteItem>span{display:flex;align-items:center;gap:4px;min-width:0;flex:1}.paletteItem .tile{font-size:25px}.paletteItem small{font-size:9px;color:var(--muted);white-space:nowrap}.paletteItem>button{min-width:25px;height:29px;border-radius:6px;background:#164541;color:var(--gold)}.paletteItem>button:disabled{opacity:.3}.sandboxDraws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.sandboxDraws button{min-height:34px;border:1px solid var(--edge);border-radius:8px;font-size:12px;color:var(--gold)}.sandboxDraws button:disabled{opacity:.3}.flexPanel button:disabled{cursor:default}
+@media(max-width:600px){dialog:has(.flexPanel){max-width:96vw}.flexTabs{top:60px;gap:4px}.flexTabs button{min-height:36px;padding:0 10px;font-size:12px}.flexPanel{padding-left:13px;padding-right:13px}.flexPanel>h2{font-size:20px}.flexPanel>p{font-size:13px}.flexMenu{grid-template-columns:1fr 1fr;gap:7px}.flexMenu button{padding:10px}.flexMenu b{font-size:14px}.flexMenu span{font-size:11px}.flexChoices{gap:3px}.flexChoice{min-height:60px;padding:3px 1px}.flexChoice .tile,.flexResultTiles .tile{font-size:27px}.flexChoice small,.flexResultTiles small{font-size:9px}.flexHand{gap:4px}.flexHandTile .tile{font-size:33px}.flexHandTile small{font-size:9px}.flexLayouts{grid-template-columns:1fr}.flexGroupTiles .tile{font-size:22px}.flexDiscardList{gap:5px}.flexDiscard{padding:8px}.flexDiscard b{font-size:12px}.flexDiscard span{font-size:11px}.sandboxTile .tile{font-size:30px}.sandboxGroup{flex-wrap:wrap}.sandboxGroup>div{flex-basis:100%}.sandboxPalette{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.paletteItem{gap:1px;padding:2px}.paletteItem .tile{font-size:20px}.paletteItem small{font-size:8px}.paletteItem>button{min-width:21px;height:26px}.sandboxDraws{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){.flexChoices{grid-template-columns:repeat(7,minmax(0,1fr))}.flexChoice .tile{font-size:24px}.sandboxPalette{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 </style>
 </head>
@@ -268,6 +272,112 @@ dialog{background:#103c38;color:var(--text);border:1px solid #efd39a59;padding:0
   return {RED,name,parse,count,distance,analyze,canWin,examples,layout};
 })();
 if (typeof module!=='undefined') module.exports=Mahjong;
+
+const Flexible = (() => {
+  const RED = Mahjong.RED;
+  const groupKey = group => `${group.kind}:${group.tiles.map(x=>`${x.tile}/${x.as}`).sort().join(',')}`;
+  const layoutKey = groups => groups.map(groupKey).sort().join('|');
+  function layouts(hand, limit=240) {
+    if(hand.length!==14 || hand.some(t=>!Number.isInteger(t)||t<0||t>RED))return [];
+    const counts=Mahjong.count(hand), out=new Map();
+    function save(groups){if(out.size<limit)out.set(layoutKey(groups),groups.map(g=>({kind:g.kind,tiles:g.tiles.map(x=>({...x}))})));}
+    function sevenPairs(c,reds,groups=[]){
+      if(out.size>=limit)return;
+      const first=c.findIndex(n=>n>0);
+      if(first<0){
+        if(reds%2)return;
+        const rest=groups.slice();
+        while(reds){rest.push({kind:'七对',tiles:[{tile:RED,as:RED},{tile:RED,as:RED}]});reds-=2;}
+        if(rest.length===7)save(rest);
+        return;
+      }
+      if(groups.length>=7)return;
+      if(c[first]>=2){c[first]-=2;sevenPairs(c,reds,[...groups,{kind:'七对',tiles:[{tile:first,as:first},{tile:first,as:first}]}]);c[first]+=2;}
+      if(reds){c[first]--;sevenPairs(c,reds-1,[...groups,{kind:'七对',tiles:[{tile:first,as:first},{tile:RED,as:first}]}]);c[first]++;}
+    }
+    sevenPairs(counts.slice(0,RED),counts[RED]);
+    const c=counts.slice(0,RED);let reds=counts[RED];
+    function walk(pairNeeded,groups){
+      if(out.size>=limit)return;
+      const first=c.findIndex(n=>n>0);
+      if(first<0){
+        if(pairNeeded){
+          if(reds>=2){const rest=[...groups,{kind:'将',tiles:[{tile:RED,as:RED},{tile:RED,as:RED}]}];reds-=2;walk(false,rest);reds+=2;}
+          return;
+        }
+        const used=groups.filter(g=>g.kind!=='将').length;
+        if(used>4)return;
+        const missing=4-used;
+        if(reds===missing*3){const rest=groups.slice();for(let i=0;i<missing;i++)rest.push({kind:'刻子',tiles:Array.from({length:3},()=>({tile:RED,as:RED}))});save(rest);}
+        return;
+      }
+      if(groups.length>=5)return;
+      const options=[];
+      if(pairNeeded){
+        if(reds>=2)options.push({kind:'将',targets:[RED,RED],take:{},wild:2});
+        for(let natural=1;natural<=Math.min(2,c[first]);natural++){
+          const wild=2-natural;if(wild<=reds)options.push({kind:'将',targets:[first,first],take:{[first]:natural},wild});
+        }
+      }
+      for(let start=Math.floor(first/9)*9;start<=Math.floor(first/9)*9+6;start++){
+        const targets=[start,start+1,start+2];if(!targets.includes(first))continue;
+        const make=(i,take,wild,hasFirst)=>{
+          if(i===targets.length){if(hasFirst&&wild<=reds)options.push({kind:'顺子',targets:targets.slice(),take:{...take},wild});return;}
+          const t=targets[i],max=Math.min(1,c[t]);
+          for(let n=0;n<=max;n++){
+            if(t===first&&n===0)continue;
+            take[t]=(take[t]||0)+n;make(i+1,take,wild+1-n,hasFirst||n>0);take[t]-=n;if(!take[t])delete take[t];
+          }
+        };
+        make(0,{},0,false);
+      }
+      for(let natural=1;natural<=Math.min(3,c[first]);natural++){
+        const wild=3-natural;if(wild<=reds)options.push({kind:'刻子',targets:[first,first,first],take:{[first]:natural},wild});
+      }
+      for(const option of options){
+        for(const [t,n] of Object.entries(option.take))c[+t]-=n;
+        reds-=option.wild;
+        const remaining={...option.take}, physical=[];
+        for(const t of option.targets){
+          if(remaining[t]){physical.push({tile:t,as:t});remaining[t]--;}
+          else physical.push({tile:RED,as:t});
+        }
+        walk(pairNeeded&&option.kind!=='将',[...groups,{kind:option.kind,tiles:physical}]);
+        reds+=option.wild;
+        for(const [t,n] of Object.entries(option.take))c[+t]+=n;
+      }
+    }
+    walk(true,[]);
+    return [...out.values()];
+  }
+  function winTiles(hand,river=[]){
+    if(hand.length!==13)return [];
+    const seen=Mahjong.count([...hand,...river]), wins=[];
+    for(let t=0;t<=RED;t++)if(seen[t]<4&&Mahjong.canWin([...hand,t]))wins.push({tile:t,left:4-seen[t]});
+    return wins;
+  }
+  function groupOptions(tiles){
+    if(!Array.isArray(tiles)||![2,3].includes(tiles.length))return [];
+    const reds=tiles.filter(t=>t===RED).length,natural=tiles.filter(t=>t!==RED),out=[];
+    if(tiles.length===2){
+      const t=natural[0];
+      if(reds===2)out.push({kind:'将',targets:[RED,RED]});
+      else if(reds===1&&natural.length===1)out.push({kind:'将',targets:[t,t]});
+      else if(!reds&&natural[0]===natural[1])out.push({kind:'将',targets:[natural[0],natural[0]]});
+    }else{
+      if(reds===3)out.push({kind:'刻子',targets:[RED,RED,RED]});
+      for(let t=0;t<RED;t++)if(natural.length+reds===3&&natural.every(x=>x===t))out.push({kind:'刻子',targets:[t,t,t]});
+      for(let s=0;s<27;s++)if(s%9<=6){
+        const target=[s,s+1,s+2],remain=target.slice();let valid=true;
+        for(const t of natural){const i=remain.indexOf(t);if(i<0){valid=false;break;}remain.splice(i,1);}
+        if(valid&&remain.length===reds)out.push({kind:'顺子',targets:target});
+      }
+    }
+    return [...new Map(out.map(x=>[`${x.kind}:${x.targets.join(',')}`,x])).values()];
+  }
+  return {layouts,winTiles,groupOptions};
+})();
+if(typeof module!=='undefined')module.exports=Flexible;
 
 // Deterministic table and dynamic-training engine for the three advanced modes.
 const Table = (() => {
@@ -1785,7 +1895,7 @@ const tips=[
   '同样快能听牌，优先留能接住更多张牌的打法。',
   '算还有几张能胡，自己手里的牌和刚打出去的牌都要扣掉。'
 ];
-let state, selected=-1, options, lesson, tipIndex=0, modeSelected=null;
+let state, selected=-1, options, lesson, tipIndex=0, modeSelected=null, flexibleSession=null;
 function setLevel(level){
   const current=Lessons.levelOf(state.start);
   if(state.review||current===level)return;
@@ -1921,7 +2031,111 @@ function showModes(){
       ${slot.misses.length?`<button class="secondary wide" data-do="reviewMode" data-mode="${mode}">重练待重练（${slot.misses.length}）</button>`:''}
       ${active?`<button class="link" data-do="newMode" data-mode="${mode}">开始新局</button>`:''}</section>`;
   }).join('');
-  showDialog('新增训练',`<p>三个入口各自保存未完成牌局、待重练和回放。</p>${cards}${btn('history',icon('notes')+'查看最近回放','secondary wide')}`);
+  showDialog('新增训练',`<p>三个牌局入口各自保存未完成牌局、待重练和回放。牌型变化训练不改动经典进度。</p>${cards}<section class="flexEntry"><h3>牌型变化训练</h3><p>同一手牌，尝试不同拆法、找出遗漏听牌、换摸牌重组，或自己摆牌探索。</p><button class="primary wide" data-do="flexMenu">开始探索</button></section>${btn('history',icon('notes')+'查看最近回放','secondary wide')}`);
+}
+function showFlexibleMenu(){
+  if(!flexibleSession){
+    const base=[...Mahjong.parse('23456/8/123789'),RED];
+    flexibleSession={base,multiHand:[...base,16],mode:'menu',selectedWaits:[],waitResult:null,explainTile:null,drawTile:null,discardTile:null,explainDraw:null,layoutPage:0,
+      sandbox:{hand:[...base,16].map((tile,id)=>({id,tile})),groups:[],selected:[],nextId:14,nextGroup:1,undo:[],discard:null}};
+  }
+  flexibleSession.mode='menu';renderFlexible();
+}
+function flexTabs(){
+  const modes=[['multi','一牌多解'],['hidden','隐藏听牌'],['dynamic','动态重组'],['sandbox','自由沙盘']];
+  return `<div class="flexTabs">${modes.map(([key,label])=>`<button class="${flexibleSession.mode===key?'active':''}" data-fx="mode" data-value="${key}">${label}</button>`).join('')}<button class="flexBack" data-fx="exit">返回</button></div>`;
+}
+function flexHand(hand,cls=''){
+  return `<div class="flexHand ${cls}">${hand.map((t,i)=>`<span class="flexHandTile" title="${tileName(t)}">${tile(t)}<small>${tileName(t)}</small></span>`).join('')}</div>`;
+}
+function flexChoices(hand,selected=[],disabled=[]){
+  const counts=Mahjong.count(hand);
+  return `<div class="flexChoices">${Array.from({length:28},(_,t)=>`<button class="flexChoice ${selected.includes(t)?'chosen':''}" data-fx="wait" data-tile="${t}" ${counts[t]>=4||disabled.includes(t)?'disabled':''} aria-label="${tileName(t)}" aria-pressed="${selected.includes(t)}"><span>${tile(t)}</span><small>${tileName(t)}</small></button>`).join('')}</div>`;
+}
+function flexLayoutCards(layouts,selected=0){
+  if(!layouts.length)return '<p class="flexNote">还没有找到完整胡牌分组；可以换一种牌试试。</p>';
+  const start=flexibleSession.layoutPage*6, shown=layouts.slice(start,start+6);
+  return `<div class="flexLayouts">${shown.map((groups,i)=>`<button class="flexLayout ${start+i===selected?'selected':''}" data-fx="layout" data-index="${start+i}"><strong>拆法 ${start+i+1}</strong>${groups.map(group=>`<span class="flexGroup"><b>${group.kind}</b><span class="flexGroupTiles">${group.tiles.map(x=>tile(x.tile)).join('')}</span>${group.tiles.some(x=>x.tile===RED)?`<small>红中：${group.tiles.filter(x=>x.tile===RED).map(x=>x.as===RED?'暂不固定':tileName(x.as)).join('、')}</small>`:''}</span>`).join('')}</button>`).join('')}</div>${layouts.length>6?`<button class="secondary wide" data-fx="layoutPage">换一批拆法（${layouts.length} 种）</button>`:''}`;
+}
+function flexRoleText(group,option,hand){
+  const actual=group.ids.map(id=>hand.find(x=>x.id===id)?.tile).filter(t=>t!==undefined&&t!==RED), target=option.targets.filter(t=>t!==RED), actualCounts=Mahjong.count(actual), targetCounts=Mahjong.count(target), roles=[];
+  for(let t=0;t<RED;t++)for(let n=Math.max(0,targetCounts[t]-actualCounts[t]);n>0;n--)roles.push(tileName(t));
+  if(option.targets.includes(RED))roles.push('暂不固定');
+  return roles.length?`红中：${roles.join('、')}`:'';
+}
+function flexRemoveOne(hand,t){const copy=hand.slice(),i=copy.indexOf(t);if(i>=0)copy.splice(i,1);return copy;}
+function renderFlexible(){
+  if(!flexibleSession)return;
+  const f=flexibleSession, mode=f.mode;
+  let body='';
+  if(mode==='menu'){
+    body=`<p>同一副牌可以有多种拆法。选四种方式中的一种开始；切换时保留这副手牌，所有操作都只在本页临时进行。</p><div class="flexMenu">${[['multi','🧩','一牌多解','同一手牌，主动找不同的合法拆法。'],['hidden','🔍','隐藏听牌','找出所有能胡的牌，再查看漏掉的重组路径。'],['dynamic','🔄','动态重组','固定起手，分别试不同摸牌并比较后续路线。'],['sandbox','🀄','自由沙盘','自己加减牌、分组、拆组、换红中配法和试摸。']].map(([key,emoji,title,desc])=>`<button data-fx="mode" data-value="${key}"><b>${emoji} ${title}</b><span>${desc}</span></button>`).join('')}</div><p class="flexNote">示例起手：二三四五六万、八筒、一二三七八九条、红中。它有多种听牌和红中重组机会。</p>`;
+  }else if(mode==='multi'){
+    const hand=f.multiHand,layouts=Flexible.layouts(hand);
+    body=`<p>查看这副14张手牌当前能成立的完整分组。若还未胡牌，可以回沙盘调整，或从隐藏听牌带入一个实际胡牌结果。</p>${flexHand(hand)}<p class="flexCount">找到 ${layouts.length} 种不同的分组方式；点击任一种查看组成。</p>${flexLayoutCards(layouts,f.layoutPick||0)}<button class="secondary wide" data-fx="toSandbox">把这14张牌带到自由沙盘继续拆</button>`;
+  }else if(mode==='hidden'){
+    const wins=Flexible.winTiles(f.base), correct=wins.map(x=>x.tile), result=f.waitResult;
+    body=`<p>先独立选出这手13张牌所有能胡的牌；提交前不会标出正误。红中可重新分配，不要先指定用途。</p>${flexHand(f.base)}${flexChoices(f.base,f.selectedWaits)}<button class="primary wide" data-fx="checkWait">核对我的答案</button>${result?`<div class="flexResult"><strong>${result.correct?'找齐了':'已核对，看看遗漏的路线'}</strong><p>你选中 ${f.selectedWaits.length} 种；能胡 ${correct.length} 种。绿色是找对的，金色是漏选，红色是误选。</p><div class="flexResultTiles">${Array.from({length:28},(_,t)=>{const good=correct.includes(t),picked=f.selectedWaits.includes(t);return good||picked?`<button class="${good&&picked?'right':good?'missed':'wrong'}" data-fx="explain" data-tile="${t}">${tile(t)}<small>${tileName(t)}${good&&picked?' · 找到':good?' · 漏选':' · 不听'}</small></button>`:''}).join('')}</div>${f.explainTile!==null?`<h3>摸${tileName(f.explainTile)}后的一种重组</h3>${flexLayoutCards(Flexible.layouts([...f.base,f.explainTile]),0)}${correct.includes(f.explainTile)?`<button class="secondary wide" data-fx="toMulti" data-tile="${f.explainTile}">把这副胡牌带到一牌多解</button>`:''}`:''}</div>`:''}`;
+  }else if(mode==='dynamic'){
+    if(f.drawTile===null){body=`<p>每次都从同一副13张起手独立试摸，不会把上一种试摸加到下一种里。</p>${flexHand(f.base)}<h3>选择一种摸牌</h3>${flexChoices(f.base)}`;}
+    else{
+      const drawn=[...f.base,f.drawTile], options=Mahjong.analyze(drawn), chosen=options.find(x=>x.tile===f.discardTile), remaining=f.discardTile===null?null:flexRemoveOne(drawn,f.discardTile);
+      body=`<p>本次摸入 ${tileName(f.drawTile)}。下面逐张比较打出后的听牌；换另一个摸牌结果仍会从原来的13张起手重新开始。</p>${flexHand(drawn)}<div class="flexDiscardList">${options.map(o=>{const hand=flexRemoveOne(drawn,o.tile),waits=Flexible.winTiles(hand),best=o.best?' best':'';return `<button class="flexDiscard${best}${f.discardTile===o.tile?' selected':''}" data-fx="discard" data-tile="${o.tile}"><b>打${tileName(o.tile)}${o.best?' · 牌效较好':''}</b><span>${waits.length?`听 ${waits.map(w=>tileName(w.tile)).join('、')}（手中未见，最多 ${waits.reduce((n,w)=>n+w.left,0)} 张）`:'暂未听牌'}</span></button>`}).join('')}</div>${chosen&&remaining?`<h3>打${tileName(f.discardTile)}后，可以胡什么？</h3><div class="flexResultTiles">${Flexible.winTiles(remaining).map(w=>`<button data-fx="explainDraw" data-tile="${w.tile}">${tile(w.tile)}<small>${tileName(w.tile)}</small></button>`).join('')||'<p class="flexNote">这张摸牌后的选择还没有直接听牌。</p>'}</div>${f.explainDraw!==null?flexLayoutCards(Flexible.layouts([...remaining,f.explainDraw]),0):''}<button class="secondary wide" data-fx="toHidden">把这13张牌带到隐藏听牌</button>`:''}<button class="secondary wide" data-fx="resetDraw">换一种摸牌（回到同一手起手牌）</button>`;
+    }
+  }else{
+    const s=f.sandbox, grouped=new Set(s.groups.flatMap(g=>g.ids)), counts=Mahjong.count(s.hand.map(x=>x.tile));
+    const groups=s.groups.map(g=>{const option=g.options[g.choice],role=flexRoleText(g,option,s.hand);return `<section class="sandboxGroup"><div><strong>${option.kind}</strong><span>${g.ids.map(id=>tile(s.hand.find(x=>x.id===id)?.tile??RED)).join('')}</span><small>${role|| (g.options.length>1?`${g.options.length}种拆法`:'')}</small></div><button data-fx="cycleGroup" data-gid="${g.id}" ${g.options.length<2?'disabled':''}>换一种配法</button><button data-fx="ungroup" data-gid="${g.id}">拆开</button></section>`}).join('');
+    const discardable=s.hand;
+    body=`<p>每张牌都可重新安排。点选任意2～3张牌（已分组的也可重新选），再点「组成一组」；红中配法可切换。分组只是观察标记，不会锁住手牌。</p><div class="sandboxHand">${s.hand.map(x=>`<button class="sandboxTile ${s.selected.includes(x.id)?'selected':''} ${grouped.has(x.id)?'grouped':''}" data-fx="sandboxSelect" data-id="${x.id}">${tile(x.tile)}<small>${tileName(x.tile)}</small></button>`).join('')}</div><div class="sandboxActions"><button class="secondary" data-fx="makeGroup" ${s.selected.length<2||s.selected.length>3?'disabled':''}>组成一组（选中 ${s.selected.length} 张）</button><button class="link" data-fx="undo" ${s.undo.length?'':'disabled'}>撤销上一步</button><button class="link" data-fx="resetSandbox">重置示例</button></div><button class="secondary wide" data-fx="sandboxToHidden" ${s.discard===null?'disabled':''}>把打出所选牌后的13张带到隐藏听牌</button>${groups||'<p class="flexNote">还没有分组；可以先组合，也可直接试摸。</p>'}<h3>调整手牌（${s.hand.length}/14张；单种牌最多4张）</h3><div class="sandboxPalette">${Array.from({length:28},(_,t)=>`<div class="paletteItem"><span>${tile(t)}<small>${tileName(t)} ×${counts[t]}</small></span><button data-fx="sandboxAdd" data-tile="${t}" ${s.hand.length>=14||counts[t]>=4?'disabled':''}>＋</button><button data-fx="sandboxRemove" data-tile="${t}" ${!counts[t]?'disabled':''}>−</button></div>`).join('')}</div><h3>模拟摸牌</h3><p>先在上方点一张要打出的普通牌，再选一张目前未满4张的牌摸入。</p><div class="sandboxHand">${discardable.map(x=>`<button class="sandboxTile discardPick ${s.discard===x.id?'selected':''}" data-fx="sandboxDiscard" data-id="${x.id}" ${x.tile===RED?'disabled':''}>${tile(x.tile)}<small>打${tileName(x.tile)}</small></button>`).join('')}</div><div class="sandboxDraws">${Array.from({length:28},(_,t)=>`<button data-fx="sandboxDraw" data-tile="${t}" ${s.discard===null||counts[t]-(s.hand.find(x=>x.id===s.discard)?.tile===t?1:0)>=4?'disabled':''}>摸${tileName(t)}</button>`).join('')}</div>${(()=>{const hand=s.hand.map(x=>x.tile),waits=Flexible.winTiles(hand),win=hand.length===14&&Mahjong.canWin(hand);return waits.length?`<p class="flexNote">这13张牌正在听：${waits.map(w=>tileName(w.tile)).join('、')}。</p>`:win?`<p class="flexNote">这14张牌可以胡；可看一种分组：</p>${flexLayoutCards(Flexible.layouts(hand),0)}`:''})()}`;
+  }
+  showDialog('牌型变化训练',`${flexTabs()}<section class="flexPanel"><h2>${mode==='menu'?'先选一种练法':({multi:'一牌多解',hidden:'隐藏听牌',dynamic:'动态重组',sandbox:'自由沙盘'}[mode])}</h2>${body}</section>`);
+}
+function flexSnapshot(){const s=flexibleSession.sandbox;s.undo.push({hand:s.hand.map(x=>({...x})),groups:s.groups.map(g=>({...g,ids:g.ids.slice(),options:g.options.map(o=>({...o,targets:o.targets.slice()}))})),selected:s.selected.slice(),nextId:s.nextId,nextGroup:s.nextGroup,discard:s.discard});if(s.undo.length>30)s.undo.shift();}
+function handleFlexible(action,b){
+  const f=flexibleSession;if(!f)return;
+  const t=Number(b.dataset.tile),i=Number(b.dataset.index),mode=b.dataset.value;
+  if(action==='exit')return showModes();
+  if(action==='mode'){f.mode=mode;f.layoutPage=0;return renderFlexible();}
+  if(action==='wait'){
+    if(f.mode==='hidden'){f.waitResult=null;f.explainTile=null;f.selectedWaits=f.selectedWaits.includes(t)?f.selectedWaits.filter(x=>x!==t):[...f.selectedWaits,t];}
+    else if(f.mode==='dynamic'){f.drawTile=t;f.discardTile=null;f.explainDraw=null;}
+    return renderFlexible();
+  }
+  if(action==='checkWait'){const correct=Flexible.winTiles(f.base).map(x=>x.tile);f.waitResult={correct:correct.length===f.selectedWaits.length&&correct.every(x=>f.selectedWaits.includes(x))};return renderFlexible();}
+  if(action==='explain'){f.explainTile=t;f.layoutPage=0;return renderFlexible();}
+  if(action==='discard'){f.discardTile=t;f.explainDraw=null;return renderFlexible();}
+  if(action==='explainDraw'){f.explainDraw=t;f.layoutPage=0;return renderFlexible();}
+  if(action==='resetDraw'){f.drawTile=null;f.discardTile=null;f.explainDraw=null;return renderFlexible();}
+  if(action==='toMulti'){const hand=[...f.base,t];if(Mahjong.canWin(hand))f.multiHand=hand;f.mode='multi';f.layoutPage=0;return renderFlexible();}
+  if(action==='toSandbox'){const s=f.sandbox;s.hand=f.multiHand.map((tile,id)=>({id,tile}));s.groups=[];s.selected=[];s.nextId=s.hand.length;s.nextGroup=1;s.undo=[];s.discard=null;f.mode='sandbox';return renderFlexible();}
+  if(action==='toHidden'){
+    const drawn=[...f.base,f.drawTile],hand=f.discardTile===null?f.base.slice():flexRemoveOne(drawn,f.discardTile);
+    if(hand.length===13){f.base=hand;f.multiHand=drawn;f.selectedWaits=[];f.waitResult=null;f.explainTile=null;f.mode='hidden';f.layoutPage=0;}return renderFlexible();
+  }
+  if(action==='sandboxToHidden'){
+    const s=f.sandbox,discard=s.hand.find(x=>x.id===s.discard);if(discard){f.multiHand=s.hand.map(x=>x.tile);f.base=flexRemoveOne(f.multiHand,discard.tile);f.selectedWaits=[];f.waitResult=null;f.explainTile=null;f.mode='hidden';f.layoutPage=0;}return renderFlexible();
+  }
+  if(action==='layout'){f.layoutPick=i;return renderFlexible();}
+  if(action==='layoutPage'){const hand=f.mode==='multi'?f.multiHand:f.explainTile!==null?[...f.base,f.explainTile]:f.explainDraw!==null&&f.discardTile!==null?[...flexRemoveOne([...f.base,f.drawTile],f.discardTile),f.explainDraw]:f.sandbox.hand.map(x=>x.tile);const total=Flexible.layouts(hand).length;f.layoutPage=(f.layoutPage+1)%Math.max(1,Math.ceil(total/6));return renderFlexible();}
+  const s=f.sandbox;
+  if(action==='sandboxSelect'){const id=Number(b.dataset.id);s.selected=s.selected.includes(id)?s.selected.filter(x=>x!==id):[...s.selected,id];return renderFlexible();}
+  if(action==='makeGroup'){
+    const items=s.hand.filter(x=>s.selected.includes(x.id)),options=Flexible.groupOptions(items.map(x=>x.tile));if(options.length){flexSnapshot();const picked=new Set(s.selected);s.groups=s.groups.filter(g=>!g.ids.some(id=>picked.has(id)));s.groups.push({id:s.nextGroup++,ids:items.map(x=>x.id),options,choice:0});s.selected=[];}return renderFlexible();
+  }
+  if(action==='ungroup'){flexSnapshot();s.groups=s.groups.filter(g=>g.id!==Number(b.dataset.gid));s.selected=[];return renderFlexible();}
+  if(action==='cycleGroup'){const g=s.groups.find(x=>x.id===Number(b.dataset.gid));if(g&&g.options.length>1){flexSnapshot();g.choice=(g.choice+1)%g.options.length;}return renderFlexible();}
+  if(action==='sandboxAdd'){
+    const counts=Mahjong.count(s.hand.map(x=>x.tile));if(s.hand.length<14&&counts[t]<4){flexSnapshot();s.hand.push({id:s.nextId++,tile:t});s.discard=null;}return renderFlexible();
+  }
+  if(action==='sandboxRemove'){
+    const item=s.hand.find(x=>x.tile===t);if(item){flexSnapshot();s.groups=s.groups.filter(g=>!g.ids.includes(item.id));s.selected=s.selected.filter(id=>id!==item.id);s.hand=s.hand.filter(x=>x.id!==item.id);if(s.discard===item.id)s.discard=null;}return renderFlexible();
+  }
+  if(action==='sandboxDiscard'){s.discard=Number(b.dataset.id);return renderFlexible();}
+  if(action==='sandboxDraw'){
+    if(s.discard===null)return renderFlexible();const index=s.hand.findIndex(x=>x.id===s.discard);if(index<0)return renderFlexible();const hand=s.hand.filter(x=>x.id!==s.discard),counts=Mahjong.count(hand.map(x=>x.tile));if(counts[t]>=4)return renderFlexible();flexSnapshot();s.hand=[...hand,{id:s.nextId++,tile:t}];s.groups=s.groups.filter(g=>!g.ids.includes(s.discard));s.selected=s.selected.filter(id=>id!==s.discard);s.discard=null;return renderFlexible();
+  }
+  if(action==='undo'){const prev=s.undo.pop();if(prev){const stack=s.undo.slice();Object.assign(s,prev);s.undo=stack;}return renderFlexible();}
+  if(action==='resetSandbox'){flexSnapshot();s.hand=[...f.base,16].map((tile,id)=>({id,tile}));s.groups=[];s.selected=[];s.nextId=14;s.nextGroup=1;s.discard=null;return renderFlexible();}
 }
 function startMode(mode){
   const slot=modeSlot(mode);
@@ -2212,7 +2426,7 @@ function summary(){
 }
 function begin(ids){state.batch=ids;state.answers=[];persist();render();}
 const actions={
-  rules:showRules,misses:showMisses,red:showRed,shapes:showShapes,shapeIndex:showShapeIndex,close:()=>modal.close(),modes:showModes,classic:leaveMode,history:showHistory,reviewMode:mode=>reviewMode(mode),
+  rules:showRules,misses:showMisses,red:showRed,shapes:showShapes,shapeIndex:showShapeIndex,close:()=>modal.close(),modes:showModes,flexMenu:showFlexibleMenu,classic:leaveMode,history:showHistory,reviewMode:mode=>reviewMode(mode),
   modeReplay:()=>{
     const session=modeSlot(state.mode)?.active;
     const index=session?state.modes.history.findIndex(r=>r.seed===session.seed):-1;
@@ -2229,6 +2443,7 @@ const actions={
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b || b.disabled)return;
+  if(b.dataset.fx)return handleFlexible(b.dataset.fx,b);
   if(b.dataset.level!==undefined)return setLevel(+b.dataset.level);
   if(b.dataset.mtile!==undefined)return modeSelectTile(+b.dataset.mtile);
   if(b.dataset.maction)return modeAction(b.dataset.maction,b.dataset.actionTile);

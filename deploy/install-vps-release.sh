@@ -49,7 +49,10 @@ cd "$PROJECT"
 /usr/bin/npm ci --omit=dev
 /usr/bin/npm run build
 
-grep -q '看本手牌形' index.html || { echo 'Built page lacks the new feature marker.' >&2; exit 1; }
+grep -q '看本手牌形' index.html && grep -q '牌型变化训练' index.html || {
+  echo 'Built page is missing a required practice feature marker.' >&2
+  exit 1
+}
 systemctl restart "$SERVICE"
 ready=0
 for attempt in 1 2 3 4 5 6 7 8 9 10; do
