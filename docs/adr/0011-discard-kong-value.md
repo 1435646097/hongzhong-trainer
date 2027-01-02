@@ -19,4 +19,4 @@
 
 ## 实现状态
 
-本地源码和生成的 `index.html` 已实现并通过 `npm test`（28 项）与 `npm run test:browser`；未推送或部署。版本重置已用隔离测试验证，真实存档未操作。
+本地源码和生成的 `index.html` 已实现并通过 `npm test`（28 项）与 `npm run test:browser`。提交 `7508aa8` 已推送 GitHub 并部署至当前 VPS；发布备份存在且与 live progress 文件一致，Node/Caddy active、公网首页 200、匿名 API 401。首次使用新版时客户端会重置旧练习进度。
