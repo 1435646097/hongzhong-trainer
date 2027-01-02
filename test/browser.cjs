@@ -18,6 +18,10 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
         assert.equal(await p.locator('.shapeFeedback').count(),1);
       };
       await p.goto(url);await fits();
+      await p.evaluate(()=>{
+        const level=2,start=Lessons.starts[level],ids=Array.from({length:Lessons.counts[level]},(_,i)=>start+i);
+        state={format:Progress.format,...Progress.deal(level,ids),misses:[],review:false,paused:{},mode:null,modes:Table.emptyModes()};persist();render();
+      });
       assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundImage.includes('radial-gradient')),true,'felt background CSS should load');
       assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.hand')).display),'grid','hand layout CSS should load');
       await act('shapes');assert.equal(await p.locator('#dialogTitle').innerText(),'看本手牌形');assert.ok(await p.locator('.shapeCard').count()>0);await fits();
@@ -28,7 +32,7 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
       const level=i=>p.locator(`[data-level="${i}"]`).click();
       assert.equal(await p.locator('.riverTiles .tile').count(),12);
       const round=await p.evaluate(()=>[...state.batch,...state.deck]);
-      assert.equal(round.length,500);assert.equal(new Set(round.map(id=>id%500)).size,500);
+      assert.equal(round.length,600);assert.equal(new Set(round.map(id=>(id-round[0])%600)).size,600);
       await p.reload();assert.deepEqual(await p.evaluate(()=>[...state.batch,...state.deck]),round);
       await act('hint');assert.equal(await p.locator('.candidate').count(),2);
       assert.ok(await p.locator('.clue').innerText());await fits();await shot('hint');
@@ -46,11 +50,15 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
           actions.new();
           return [new Set(ids.map(id=>id%Lessons.counts[2])).size,state.deck.length];
         });
-        assert.equal(unique,500);assert.equal(remaining,495);
+        assert.equal(unique,600);assert.equal(remaining,595);
       }
-      // Load a pre-expansion session with a known listening and two-step hand.
-      await p.evaluate(()=>localStorage.setItem(storageKey,JSON.stringify({start:5760,batch:[5760,5761,5762,5763,5764],answers:[],paused:{},misses:[],review:false})));
-      await p.reload();assert.equal(await p.evaluate(()=>state.deck.length),495);
+      // Seed a known advanced question plus a paused expert round for deterministic UI checks.
+      await p.evaluate(()=>{
+        const make=level=>Progress.deal(level,Array.from({length:Lessons.counts[level]},(_,i)=>Lessons.starts[level]+i));
+        const current=make(1),expert=make(2);
+        state={format:Progress.format,...current,misses:[],review:false,paused:{2:expert},mode:null,modes:Table.emptyModes()};persist();render();
+      });
+      assert.equal(await p.evaluate(()=>state.deck.length),125);
       await shot('expert');await level(1);
       await act('shapes');assert.equal(await p.locator('#dialogTitle').innerText(),'看本手牌形');await act('close');
       await answer(true);await act('next');
@@ -82,16 +90,42 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirna
       assert.equal(await p.locator('main h1').innerText(),'答对 4 / 5 题');
       const upcoming=await p.evaluate(()=>state.deck.slice(0,5));
       await act('new');assert.deepEqual(await p.evaluate(()=>state.batch),upcoming);
-      assert.equal(await p.evaluate(()=>state.deck.length),490);
+      assert.equal(await p.evaluate(()=>state.deck.length),590);
       await level(1);assert.equal(await p.evaluate(()=>state.answers.length),1);
       await level(0);assert.equal(await p.evaluate(()=>lesson.level),0);
+      await p.evaluate(()=>{
+        const level=0,ids=Array.from({length:Lessons.counts[level]},(_,i)=>Lessons.starts[level]+i),deal=Progress.deal(level,ids);
+        Object.assign(state,deal,{format:Progress.format,answers:[],review:false});persist();render();
+      });
       await act('shapes');assert.equal(await p.locator('#dialogTitle').innerText(),'看本手牌形');await act('close');
       assert.equal(await p.evaluate(()=>state.answers.length),0);
-      assert.ok(await p.evaluate(()=>state.batch.every(id=>Lessons.levelOf(id)===0)));
-      await p.evaluate(()=>localStorage.setItem(storageKey,JSON.stringify({start:5,batch:[5,6,7,8,9],answers:[{t:26,correct:true}],misses:[0],review:false})));
+      if(width===390){
+        const load=async id=>p.evaluate(id=>{
+          const level=Lessons.levelOf(id),start=Lessons.starts[level],ids=[id,...Array.from({length:Lessons.counts[level]},(_,i)=>start+i).filter(x=>x!==id)];
+          state={format:Progress.format,...Progress.deal(level,ids),misses:[],review:false,paused:{},mode:null,modes:Table.emptyModes()};persist();render();
+        },id);
+        for(const id of [20,22,23,24,25]){
+          await load(id);
+          const scene=await p.evaluate(()=>lesson.kind==='kong'&&lesson.type!=='retain');
+          if(scene){
+            const best=await p.evaluate(()=>lesson.bestActions[0]);
+            const selector=`[data-scene-kind="${best.kind}"]${best.tile===undefined?'':`[data-scene-tile="${best.tile}"]`}`;
+            await p.locator(selector).click();
+            assert.equal(await p.evaluate(()=>state.answers[0].correct),true,`kong scene ${id}`);
+            assert.ok(await p.locator('.kongMoney').count());
+          }else await answer(true);
+        }
+      }
+      await p.evaluate(()=>localStorage.setItem(storageKey,JSON.stringify({format:2,start:0,batch:[0,1,2,3,4],answers:[{t:26,correct:true}],deck:[],paused:{},misses:[0],review:false,mode:'table',modes:{history:[{mode:'table'}]}})));
       await p.reload();assert.equal(await p.evaluate(()=>lesson.level),2);
-      await level(0);assert.equal(await p.evaluate(()=>lesson.id),6);
-      assert.equal(await p.evaluate(()=>state.misses.length),1);
+      assert.equal(await p.evaluate(()=>state.format),3);
+      assert.equal(await p.evaluate(()=>state.answers.length),0);
+      assert.equal(await p.evaluate(()=>state.misses.length),0);
+      assert.equal(await p.evaluate(()=>state.mode),null);
+      assert.equal(await p.evaluate(()=>state.modes.history.length),0);
+      assert.equal(await p.evaluate(()=>state.modes.table.active),null);
+      await level(0);assert.equal(await p.evaluate(()=>lesson.level),0);
+      assert.equal(await p.evaluate(()=>state.answers.length),0);
       assert.deepEqual(errors,[]);await p.close();console.log(width,'OK');
     }
   } finally {await browser.close();}

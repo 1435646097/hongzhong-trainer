@@ -3,12 +3,17 @@ const Progress=(()=>{
   const L=typeof module!=='undefined'?require('./lessons.js'):Lessons;
   const T=typeof module!=='undefined'?require('./table.js'):Table;
   const validId=id=>Number.isInteger(id)&&id>=0&&id<L.size;
+  const oldFormat=2, format=3;
   const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
   const ids=list=>Array.isArray(list)&&list.every(validId);
   function validBatch(s){
     return object(s)&&ids(s.batch)&&s.batch.length>0&&s.batch.length<=5&&
       Array.isArray(s.answers)&&s.answers.length<=s.batch.length&&
-      s.answers.every(a=>object(a)&&Number.isInteger(a.t)&&a.t>=0&&a.t<27&&typeof a.correct==='boolean');
+      s.answers.every(a=>object(a)&&typeof a.correct==='boolean'&&(
+        a.kind==='discard'&&Number.isInteger(a.tile)&&a.tile>=0&&a.tile<27||
+        ['darkkong','mingkong','addedkong','pong','pass','win'].includes(a.kind)&&
+          (a.tile===undefined||Number.isInteger(a.tile)&&a.tile>=0&&a.tile<27)
+      ));
   }
   function validRound(s,level){
     const batch=s.review?s.saved?.batch:s.batch;
@@ -16,10 +21,10 @@ const Progress=(()=>{
       !ids(s.deck)||s.deck.length%5!==0)return false;
     const round=batch.concat(s.deck);
     return round.every(id=>L.levelOf(id)===level)&&
-      new Set(round.map(id=>id%L.counts[level])).size===round.length;
+      new Set(round.map(id=>(id-L.starts[level])%L.counts[level])).size===round.length;
   }
   function valid(s){
-    if(!object(s)||s.format!==2||!validId(s.start)||!object(s.paused)||typeof s.review!=='boolean'||
+    if(!object(s)||s.format!==format||!validId(s.start)||!object(s.paused)||typeof s.review!=='boolean'||
       !ids(s.misses)||new Set(s.misses).size!==s.misses.length)return false;
     if(s.mode!==undefined&&s.mode!==null&&!T.modes.includes(s.mode))return false;
     if(s.modes!==undefined&&!T.validModes(s.modes))return false;
@@ -32,42 +37,16 @@ const Progress=(()=>{
     const batch=deck.splice(0,5);
     return {start:batch[0],batch,answers:[],deck};
   }
-  const fresh=()=>({format:2,...deal(2),misses:[],review:false,paused:{},mode:null,modes:T.emptyModes()});
+  const fresh=()=>({format,...deal(2),misses:[],review:false,paused:{},mode:null,modes:T.emptyModes()});
+  const isPrevious=s=>object(s)&&(s.format===undefined||Number.isInteger(s.format)&&s.format<format);
   function restore(s){
-    if(s.format===undefined){
-      // Older saves had no per-level decks. A save without paused sessions
-      // also needs a fresh expert session around the one saved session.
-      const hadPaused=object(s.paused);
-      s.paused??={};
-      s.review??=false;
-      if(s.deck===undefined)L.upgrade(s);
-      const expertDeck=s.deck;
-      if(!hadPaused){
-        const normal=s.review?s.saved:s;
-        const level=L.levelOf(normal.start);
-        const nextBase=(normal.start-L.starts[level])%L.counts[level]+5;
-        const deck=level===2?expertDeck:nextBase<L.counts[level]?L.shuffle(level,nextBase):[];
-        if(s.review){
-          s.start=normal.start;s.deck=deck;s.saved.deck=deck;
-        }else if(level!==2){
-          s.paused[level]={start:normal.start,batch:normal.batch,answers:normal.answers,deck};
-          Object.assign(s,Progress.deal(2,expertDeck));
-        }
-      }else{
-        for(const session of [s,...Object.values(s.paused)]){
-          const level=L.levelOf(session.start);
-          const nextBase=(session.start-L.starts[level])%L.counts[level]+5;
-          session.deck=level===2?expertDeck:nextBase<L.counts[level]?L.shuffle(level,nextBase):[];
-          if(session.review)session.saved.deck=session.deck;
-        }
-      }
-      s.format=2;
-    }
-    s.mode??=null;
-    s.modes??=T.emptyModes();
+    if(!object(s)||isPrevious(s))return fresh();
+    if(s.format!==format)throw Error('Unsupported practice progress version');
+    if(s.mode===undefined)s.mode=null;
+    if(s.modes===undefined)s.modes=T.emptyModes();
     if(!valid(s))throw Error('Invalid practice progress');
     return s;
   }
-  return {valid,deal,fresh,restore};
+  return {valid,deal,fresh,restore,isPrevious,format,oldFormat};
 })();
 if(typeof module!=='undefined')module.exports=Progress;

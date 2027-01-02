@@ -2,6 +2,7 @@
 const shared=document.body.hasAttribute('data-shared')&&['http:','https:'].includes(location.protocol);
 const savePanel=$('#savePanel'),saveStatus=$('#saveStatus');
 let revision=null,busy=false,pending=false,authenticated=false;
+try{localStorage.removeItem('hongzhong-practice-v1');}catch{}
 function readLocal(){
   const raw=localStorage.getItem(storageKey);
   return raw===null?null:Progress.restore(JSON.parse(raw));
@@ -71,7 +72,9 @@ async function requestSave(write){
     if(!response.ok&&response.status!==409)throw Error('Save unavailable');
     const saved=await response.json();
     if(saved===null&&!write&&revision===null)return null;
-    if(!saved?.revision||!Progress.valid(saved.state))throw Error('Invalid shared save');
+    if(!saved?.revision)throw Error('Invalid shared save');
+    if(Progress.isPrevious(saved.state))return {saved,reset:true};
+    if(!Progress.valid(saved.state))throw Error('Invalid shared save');
     return {saved,conflict:response.status===409};
   }finally{clearTimeout(timer);}
 }
@@ -86,7 +89,15 @@ async function sync(write=false,background=false){
       if(!background)chooseStart();
       return;
     }
-    const {saved,conflict}=result;
+    const {saved,conflict,reset}=result;
+    if(reset){
+      state=Progress.fresh();revision=saved.revision;pending=true;
+      const replaced=await requestSave(true);
+      if(replaced.reset||replaced.conflict||!Progress.valid(replaced.saved?.state))throw Error('Shared save changed during reset');
+      revision=replaced.saved.revision;pending=false;
+      saveStatus.textContent='版本已更新 · 旧进度已重置';render();
+      return;
+    }
     // A successful write keeps the explanation on screen. Only replace
     // the current view if a different page advanced the shared session.
     if(conflict||(!write&&saved.revision!==revision)){

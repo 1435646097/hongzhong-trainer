@@ -43,8 +43,9 @@ test('arbitrary pair, wild pair and sequence, four copies in seven pairs',()=>{
   assert.deepEqual(e.filter(x=>x.kind==='顺子').map(x=>x.as),[0,3]);
 });
 test('all base hands and every possible draw checked against independent win oracle',()=>{
-  for(const [level,start] of L.starts.slice(0,-1).entries())for(let id=start; id<start+L.counts[level]; id++){
-    const {hand,river,options:opts}=L.make(id), seen=M.count([...hand,...river]);
+  for(const [level,start] of L.starts.slice(0,-1).entries())for(let id=start;id<start+L.counts[level];id++){
+    const q=L.make(id);if(q.kind==='kong')continue;
+    const {hand,river,options:opts}=q, seen=M.count([...hand,...river]);
     assert.ok(!canWin(hand));
     assert.equal(opts.length,new Set(hand.filter(t=>t!==27)).size);
     assert.ok(opts.some(o=>!o.best));
@@ -95,9 +96,10 @@ test('compare one step before listening by trying two draws and a discard',()=>{
 test('suit and number changes preserve distance, ranking and visible counts in every level',()=>{
   const canonical=[];
   for(let i=0;i<L.size;i++){
-    const q=L.make(i),seen=M.count([...q.hand,...q.river]);
-    assert.equal(q.hand.length,14);assert.ok(seen[27]<=2&&Math.max(...seen)<=4);
-    assert.equal(q.river.length,q.level===2?12:0);
+    const q=L.make(i);if(q.kind==='kong')continue;
+    const {hand,river,options}=q,seen=M.count([...hand,...river]);
+    assert.equal(hand.length,14);assert.ok(seen[27]<=2&&Math.max(...seen)<=4);
+    assert.equal(river.length,q.level===2?12:0);
     assert.ok(!q.text.includes('undefined'));
     const ranks=q.options.map(x=>[x.left,x.total,x.draws.length,x.best]).sort();
     const start=L.starts[q.level],base=start+(i-start)%L.counts[q.level];
@@ -115,7 +117,8 @@ test('hard hands require a close choice, with 300 genuine changes of answer in e
     const start=L.starts[level];
     assert.equal(new Set(L.shuffle(level).map(id=>(id-start)%L.counts[level])).size,L.counts[level]);
     for(let id=start;id<start+L.counts[level];id++){
-      const {hand,river,options}=L.make(id), [first,second,third]=options;
+      const q=L.make(id);if(q.kind==='kong')continue;
+      const {hand,river,options}=q, [first,second,third]=options;
       hands.add(hand.join(','));
       assert.equal(first.left,third.left);
       assert.ok(first.total>second.total && first.total-second.total<=(level===2?2:3));
@@ -134,13 +137,13 @@ test('hard hands require a close choice, with 300 genuine changes of answer in e
   }
   assert.equal(hands.size,600);assert.equal(changed,300);
 });
-test('500 independent expert hands cover classic shapes, hints and exact shortcuts',()=>{
-  assert.deepEqual(L.counts,[20,100,500]);
+test('600 independent expert hands include 500 original strategy questions and 100 kong scenarios',()=>{
+  assert.deepEqual(L.counts,[30,130,600]);
   const keys=new Set(),coverage={},sayings=new Set();
   const total=draws=>draws.reduce((n,d)=>n+d.n,0);
   for(let i=0;i<L.counts[2];i++){
-    const q=L.make(L.starts[2]+i), [best,next]=q.options;
-    const c=M.count(q.hand);
+    const q=L.make(L.starts[2]+i);if(q.kind==='kong')continue;
+    const [best,next]=q.options,c=M.count(q.hand);
     const suits=[0,9,18].map(t=>{
       const suit=c.slice(t,t+9);
       return [suit.join(''),suit.reverse().join('')].sort()[0];
@@ -165,26 +168,12 @@ test('500 independent expert hands cover classic shapes, hints and exact shortcu
   const {left,right}=Coach.contrast(...L.make(L.starts[2]).options);
   assert.deepEqual(left.map(d=>d.n),[3]);assert.deepEqual(right.map(d=>d.n),[2]);
 });
-test('shuffle draws a whole round without repeating base hands and upgrades saved views',()=>{
-  const start=L.starts[2];
-  const base=id=>(id-start)%500;
-  for(let k=0;k<5;k++){
-    const deck=L.shuffle(2);
-    assert.equal(deck.length,500);assert.equal(new Set(deck.map(base)).size,500);
-    assert.ok(deck.every(id=>L.levelOf(id)===2));
+test('shuffle draws a whole round without repeating base hands',()=>{
+  for(let k=0;k<5;k++)for(let level=0;level<3;level++){
+    const start=L.starts[level],count=L.counts[level],deck=L.shuffle(level),base=id=>(id-start)%count;
+    assert.equal(deck.length,count);assert.equal(new Set(deck.map(base)).size,count);
+    assert.ok(deck.every(id=>L.levelOf(id)===level));
   }
-  for(const level of [0,1]){
-    const deck=L.shuffle(level),count=L.counts[level];
-    assert.equal(deck.length,count);assert.equal(new Set(deck.map(id=>id%count)).size,count);
-  }
-  const old=start+4700+25, updated=start+47*500+25;
-  const save={start:old,review:true,batch:[old+1,0],saved:{batch:[old,old+1]},paused:{1:{start:960,batch:[960]}},misses:[old,1]};
-  L.upgrade(save);L.upgrade(save);
-  assert.equal(save.start,updated);assert.deepEqual(save.batch,[updated+1,0]);
-  assert.deepEqual(save.saved.batch,[updated,updated+1]);assert.deepEqual(save.misses,[updated,1]);
-  assert.equal(save.deck.length,470);assert.ok(save.deck.every(id=>base(id)>=30));
-  const paused={start:0,batch:[0],paused:{2:{start:old,batch:[old]}},misses:[old]};
-  L.upgrade(paused);assert.equal(paused.paused[2].start,updated);assert.equal(paused.deck.length,470);
 });
 test('local shape guidance catalog covers base forms and transforms',()=>{
   const examples=[

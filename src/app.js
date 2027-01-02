@@ -1,7 +1,7 @@
 const {icon,tile}=Art, {RED,name:tileName,analyze}=Mahjong;
 const $=selector=>document.querySelector(selector);
 const game=$('#game'), modal=$('dialog');
-const storageKey='hongzhong-practice-v1';
+const storageKey='hongzhong-practice-v2';
 const tips=[
   '先找找有没有落单的牌。离同花色的牌越远，越难凑成顺子。',
   '二三万能接一万、四万。要是只留一二万，就只能等三万或红中。',
@@ -42,13 +42,14 @@ function showDialog(title,body){
   modal.scrollTop=0;
 }
 function showRules(){
-  showDialog('玩法说明',`<h3>一组五题，先选再看</h3><p>摸完牌有 14 张。点一张万、筒或条，再点「确认出牌」。点红中可以看它在这手牌里能怎么配。选错的题会进错题本，重练答对后移除。</p>
-  <h3>三档难度</h3><p>入门练基本牌型。进阶要在多种同样快的打法里比较进张。高手还要看牌河，扣掉四家已打出的 12 张牌。牌河按花色整理，不能拿来组牌。每档单独保留练习进度，共用错题本；同一轮随机排列该档全部独立牌例，不重复花色或点数方向的变体。</p>
-  <h3>每档怎么练？</h3><p>入门 20 手、进阶 100 手、高手 500 手，每组五题。做完一轮再开始下一轮。重练本组和错题不消耗本轮的新题。高手练习还可按口诀看牌，卡住再点「再提示一步」：圈出的两种打法里有最佳选择，仍可自由选牌。看提示不扣分。答完先看差别，展开下方的出牌就能看完整进张。</p>
-  <h3>湖南红中麻将 · 112 张</h3><p>四个人打，万、筒、条各 36 张，加 4 张红中。能碰能杠、不能吃，普通胡只自摸。经典题库只练闭手牌；新增训练里还可以练碰杠、连续摸打和四人实战。不计分、不买马。</p>
-  <h3>三个新训练</h3><p>碰杠专项一次只判断碰、明杠、暗杠、补杠或过；连续摸打会让你的每次选择影响下一巡；四人实战和三家电脑打一手完整牌局，牌局中不显示推荐，结束后可以逐手复盘。每个入口各自保存一局未完成牌局，最近十局回放可以揭示全局信息。</p>
-  <h3>怎么胡牌？</h3><p>普通胡要四组加一对将。三张同花色连号是顺子，三张一样是刻子，任意一对都能做将。七对也能胡，未声明碰或杠的四张相同牌算两对。红中可以变成任意牌，但始终留在手中，不能打、碰或杠。</p>
-  <h3>怎么判对错？</h3><p>先比最快还要摸几张才能胡，再比能让你离胡牌更近的牌（进张）有多少张。能直接听牌优先，同样好的打法都算对。</p><p>例如留二三万，能接一万、四万和红中。每种 4 张，减去手上、刚打出和牌河里的牌，就是未见张数。别人手里也可能有这些牌。</p><p>只看快听快胡，不算特殊胡法、得分或对手打法。</p>`);
+  showDialog('玩法说明',`<h3>一组五题，先选再看</h3><p>普通题摸完 14 张后，选一张万、筒或条打出；红中仍用于查看配法。杠场景题按牌面选择暗杠、明杠、补杠、过、自摸或继续出牌。选错的题会进错题本，重练答对后移除。</p>
+  <h3>三档难度</h3><p>入门 30 题、进阶 130 题、高手 600 题；包含原有出牌题和新增杠题。每组五题，整轮随机且独立牌例不重复。进阶和高手练同样快时的进张比较，高手还要看牌河；提示不扣分。</p>
+  <h3>经典练习的牌墙阶段</h3><p>早期剩 40–59 张，中期剩 20–39 张，尾局剩 1–19 张。场景题会显示剩余牌墙；已见的第四张不再算留杠机会。</p>
+  <h3>杠钱怎么付</h3><p>自摸基准固定每家 10。暗杠三家各付 20，共 60；补杠三家各付 5，共 15；明杠由打出第四张的人独付 15。杠上自摸不额外翻倍，同局每笔杠钱独立累加；任何一家自摸后保留杠钱，流局则全部退还。牌墙最后一张仍可杠。</p>
+  <h3>什么时候杠？</h3><p>还不能自摸时通常优先开杠；同一张牌已经能胡、也能暗杠或补杠时选自摸。早中局保留三张同牌、不增加胡牌距离时，少几张进张也可能算对；如果估算不稳定，会说明两种取舍。尾局优先胡牌效率，除非题面明确给出杠后末张可胡。打出的牌可能被别人明杠，但看不到对手手牌，所以只提示放杠风险、不据此判错。</p>
+  <h3>湖南红中麻将 · 112 张</h3><p>万、筒、条各 36 张，加 4 张红中。普通胡只自摸；七对也能胡。红中可以代替任意牌，但不能打、碰或杠。</p>
+  <h3>三个牌局训练入口</h3><p>碰杠专项、连续摸打和四人实战各自保存牌局或回放；这些新模式仍以牌效训练为主，不使用本页经典练习的杠钱判题。</p>
+  <h3>怎么比较普通出牌？</h3><p>先比离胡距离，再比进张有多少张。同样好的打法都算对；保留三张同牌的留杠机会也会按牌墙阶段纳入考虑。未见牌可能在别人手里，界面不展示没有可靠依据的精确收益概率。</p>`);
 }
 function shapeCard(pattern,level,river=[],example=false){
   const item=Coach.guide(pattern.kind,level,pattern,river);
@@ -94,7 +95,7 @@ function showMisses(){
   const ids=state.misses;
   showDialog('错题本',ids.length?`<p>共 ${ids.length} 道，重练答对后自动移除。每次最多练 5 道，练完能回到当前进度。</p>`+
     (state.review?btn('resume','回到原练习','secondary wide'):btn('review','重练错题 '+icon('repeat'),'primary wide'))+
-    ids.map(id=>{const q=Lessons.make(id);return `<div class="entry"><strong>${Lessons.levels[q.level]} · ${q.title}</strong><div class="mini">${q.hand.map(tile).join('')}</div>${riverView(q)}</div>`;}).join(''):
+    ids.map(id=>{const q=Lessons.make(id);return `<div class="entry"><strong>${Lessons.levels[q.level]} · ${q.title}</strong>${phaseView(q)}<div class="mini">${q.hand.map(tile).join('')}</div>${q.pending?`<div class="discardPrompt">对手刚打出 <b>${tileName(q.pending.tile)}</b></div>`:''}${q.melds?.length?modeMelds(q.melds):''}${q.lastDraw!==undefined?`<div class="lastDrawNote">题面末张：<b>${tileName(q.lastDraw)}</b></div>`:''}${q.pending?'':riverView(q)}<p>${q.text}</p></div>`;}).join(''):
     `<div class="empty">${icon('check')}<h3>目前没有错题</h3><p>答错的手牌会自动收在这里。</p></div>`);
 }
 function progress(index){
@@ -103,8 +104,36 @@ function progress(index){
   <div class="bars">${state.batch.map((_,i)=>`<i class="${i<index?(state.answers[i].correct?'pass':'fail'):i===index?'active':''}"></i>`).join('')}</div>
   <div class="score">${icon('check')} 答对 <strong>${countCorrect()}</strong> 题</div></div>`;
 }
-function drawHand(){
-  return `<div class="hand" aria-label="你的手牌">${lesson.hand.map((t,i)=>`<button class="piece" data-index="${i}" aria-label="${tileName(t)}${t===RED?'，查看配法':''}" ${t===RED?'':'aria-pressed="false"'}>${tile(t)}<span>${tileName(t)}</span></button>`).join('')}</div>`;
+function drawHand(selectable=true){
+  return `<div class="hand" aria-label="你的手牌">${lesson.hand.map((t,i)=>`<button class="piece" data-index="${i}" aria-label="${tileName(t)}${t===RED?'，查看配法':''}" ${selectable&&t!==RED?'aria-pressed="false"':''} ${selectable?'':'disabled'}>${tile(t)}<span>${tileName(t)}</span></button>`).join('')}</div>`;
+}
+function phaseView(q){
+  return `<div class="phaseView"><strong>${q.stage}</strong><span>牌墙剩 ${q.wallLeft} 张</span><span>自摸基准：每家 10</span></div>`;
+}
+function sceneChoices(q){
+  const buttons=q.choices.filter(a=>a.kind!=='discard').map(a=>{
+    const note=a.kind==='win'?' · 三家各付 10，共 30':a.kind==='darkkong'?' · 三家各付 20，共 60':a.kind==='addedkong'?' · 三家各付 5，共 15':a.kind==='mingkong'?' · 出牌者独付 15':'';
+    return `<button class="primary wide sceneChoice" data-scene-kind="${a.kind}"${a.tile===undefined?'':` data-scene-tile="${a.tile}"`}>${KongLessons.names[a.kind]||a.kind}${note}</button>`;
+  }).join('');
+  const discard=q.choices.some(a=>a.kind==='discard')?`<button class="secondary wide sceneChoice" data-scene-kind="discard" ${selected<0?'disabled':''}>选牌后继续出牌</button>`:'';
+  return `<div class="sceneChoices">${buttons}${discard}</div>`;
+}
+function sceneFeedback(q,choice,result){
+  const best=q.bestActions[0], chosen=KongLessons.actionLabel(choice), recommendation=KongLessons.actionLabel(best);
+  let money='这次选择没有杠钱收付。';
+  if(choice.kind==='win')money='自摸：三家各付 10，共 30；不额外翻倍。';
+  else if(choice.kind==='darkkong')money='暗杠：三家各付 20，共 60。';
+  else if(choice.kind==='addedkong')money='补杠：三家各付 5，共 15。';
+  else if(choice.kind==='mingkong')money='明杠：打出第四张的人独付 15。';
+  const flow=q.wallLeft===1&&choice.kind.endsWith('kong')?'补摸末张若未胡牌就流局，本局杠钱全部退还。':'若之后流局，本局杠钱全部退还；若任何一家自摸，则保留已收杠钱。';
+  const resultText=result.correct?result.close?'这是可接受的另一种取舍。':'这次选择符合本题推荐。':`本题推荐：${recommendation}。`;
+  return `<section class="feedback sceneFeedback" aria-live="polite"><h3>${result.correct?'选择合理':'还有更合适的选择'}</h3><p>你的选择：<b>${chosen}</b>。${resultText}</p><p>${q.text}</p><div class="kongMoney"><strong>${money}</strong><span>${flow}</span></div><p>当前${q.stage}，牌墙剩 ${q.wallLeft} 张。</p></section>`;
+}
+function updateSelection(){
+  document.querySelectorAll('.piece[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.index===selected)));
+  const go=$('[data-do="submit"]');if(go)go.disabled=selected<0;
+  const cue=$('.cue');if(cue)cue.innerHTML=selected===-1?(lesson.hand.includes(RED)?btn('red',`<span class="seal">中</span> 点红中，看看它能怎么配 ${icon('chevron')}`,'link'):'点一张手牌选中，再点一次可以取消'):`已选 <b>${tileName(lesson.hand[selected])}</b> · 再点一次可取消`;
+  const discard=$('[data-scene-kind="discard"]');if(discard)discard.disabled=selected<0;
 }
 function showTip(){
   $('.tip').innerHTML=`${icon('light')}<div><b>牌桌小窍门</b><span>${tips[tipIndex]}</span></div><button aria-label="换一条窍门" data-do="tip">${icon('repeat')}</button>`;
@@ -118,7 +147,6 @@ function toggleHint(){
   clue.textContent=on?text:'';
   $('[data-do=hint]').textContent=on?'收起提示':'再提示一步';
   document.querySelectorAll('.piece').forEach((b,i)=>{
-    // Duplicate copies are equivalent: mark a single representative per discard.
     const t=lesson.hand[i], marked=on&&pair.includes(t)&&lesson.hand.indexOf(t)===i;
     b.classList.toggle('candidate',marked);
     if(pair.includes(t))b.setAttribute('aria-label',tileName(t)+(marked?'，候选出牌':''));
@@ -432,16 +460,16 @@ function render(){
   lesson=Lessons.make(state.batch[index]);options=lesson.options;
   tipIndex=index%tips.length;
   game.className='practice';
+  const isScene=lesson.kind==='kong'&&lesson.type!=='retain';
+  const canDiscard=isScene&&lesson.choices.some(a=>a.kind==='discard');
   const instruction=['选一张牌打出，尽快听牌或胡牌','同样快能胡，哪种打法进张最多？'][lesson.level];
-  game.innerHTML=`${levelTabs()}${progress(index)}<section class="question"><h1>这手牌，打哪张？</h1>${lesson.level===2?expertTip():`<p>${instruction}</p>`}</section>${riverView(lesson)}
-    ${drawHand()}<div class="shapeActions">${btn('shapes',icon('book')+'看牌形','link')}${btn('shapeIndex','牌形索引','link')}</div><div id="actions"><div class="cue" aria-live="polite"></div>${btn('submit','确认出牌 '+icon('next'),'primary')}</div>
-    ${lesson.level===0?'<aside class="tip"></aside>':''}${state.review?btn('resume','返回原练习','link'):''}`;
-  updateSelection();if(lesson.level===0)showTip();window.scrollTo(0,0);
-}
-function updateSelection(){
-  document.querySelectorAll('.piece[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.index===selected)));
-  const go=$('[data-do="submit"]');go.disabled=selected<0;
-  $('.cue').innerHTML=selected===-1?(lesson.hand.includes(RED)?btn('red',`<span class="seal">中</span> 点红中，看看它能怎么配 ${icon('chevron')}`,'link'):'点一张手牌选中，再点一次可以取消'):`已选 <b>${tileName(lesson.hand[selected])}</b> · 再点一次可取消`;
+  const prompt=isScene?'这时怎么选？':'这手牌，打哪张？';
+  const intro=isScene?'按当时可见的信息比较杠钱与胡牌机会。':lesson.level===2?expertTip():`<p>${instruction}</p>`;
+  game.innerHTML=`${levelTabs()}${progress(index)}<section class="question"><h1>${prompt}</h1>${intro}</section>${phaseView(lesson)}${lesson.pending?`<div class="discardPrompt">对手刚打出 <b>${tileName(lesson.pending.tile)}</b></div>`:''}${lesson.lastDraw!==undefined?`<div class="lastDrawNote">题面给出末张：<b>${tileName(lesson.lastDraw)}</b></div>`:''}${lesson.melds?.length?modeMelds(lesson.melds):''}${!lesson.pending?riverView(lesson):''}
+    ${drawHand(isScene?canDiscard:true)}${isScene?sceneChoices(lesson):`<div class="shapeActions">${btn('shapes',icon('book')+'看牌形','link')}${btn('shapeIndex','牌形索引','link')}</div><div id="actions"><div class="cue" aria-live="polite"></div>${btn('submit','确认出牌 '+icon('next'),'primary')}</div>`}
+    ${!isScene&&lesson.level===0?'<aside class="tip"></aside>':''}${!isScene?'<p class="kongRiskNote">打出的牌如果让别人开明杠，放杠者可能独付 15；因看不到对手手牌，此风险只提示、不据此判错。</p>':''}${state.review?btn('resume','返回原练习','link'):''}`;
+  if(!isScene){updateSelection();if(lesson.level===0)showTip();}
+  window.scrollTo(0,0);
 }
 const leftText=o=>o.left===1?'已听牌':`最快再摸 ${o.left} 张胡`;
 function compareDraws(best,other){
@@ -513,25 +541,50 @@ function expertReview(best,other){
     <div class="math">${row(best,left)}${row(other,right)}</div>
     <p>${note}打${name(best.tile)}多 ${gap} 张${best.left===1?'能胡的牌':'能让你听牌的进张'}。</p>`;
 }
+function answerScene(kind,tileValue){
+  if(lesson.kind!=='kong'||lesson.type==='retain')return;
+  if(kind==='discard'){
+    if(selected<0)return showDialog('还没有选牌','<p>先选一张普通牌，再继续出牌。</p>'+btn('close','知道了','primary wide'));
+    tileValue=lesson.hand[selected];
+  }
+  const choice=tileValue===undefined?{kind}:{kind,tile:+tileValue};
+  const result=KongLessons.evaluate(lesson,choice), answer={...choice,correct:result.correct};
+  if(!result.correct&&!state.misses.includes(lesson.id))state.misses.push(lesson.id);
+  if(result.correct)state.misses=state.misses.filter(id=>id!==lesson.id);
+  state.answers.push(answer);persist();nav();game.className='answered';
+  document.querySelectorAll('.piece,.sceneChoice').forEach(b=>b.disabled=true);
+  $('.score strong').textContent=countCorrect();
+  $('.question').innerHTML=`<h1>${result.correct?'选择合理':'还有更合适的选择'}</h1>`;
+  $('.sceneChoices').outerHTML=sceneFeedback(lesson,choice,result)+`<div class="after">${btn('retry',icon('repeat')+' 再试一次','secondary')}${btn('next',(state.answers.length===state.batch.length?'本组小结':'下一题')+' '+icon('next'),'primary')}</div>`;
+  window.scrollTo(0,0);
+}
 function submit(){
-  if(selected<0 || !$('#actions'))return;
-  const t=lesson.hand[selected], chosen=options.find(o=>o.tile===t), best=chosen.best?chosen:options[0];
-  const other=chosen.best ? options.find(o=>!o.best) : chosen;
-  const ties=options.filter(o=>o.best && o.tile!==best.tile);
-  if(!chosen.best && !state.misses.includes(lesson.id))state.misses.push(lesson.id);
-  if(chosen.best)state.misses=state.misses.filter(id=>id!==lesson.id);
-  state.answers.push({t,correct:chosen.best});persist();nav();
+  if(selected<0||!$('#actions'))return;
+  const t=lesson.hand[selected],chosen=options.find(o=>o.tile===t);if(!chosen)return;
+  const best=options[0], correct=chosen.best||chosen.kongAcceptable;
+  const other=chosen.best?options.find(o=>!o.best)||chosen:chosen;
+  const ties=options.filter(o=>o.best&&o.tile!==best.tile);
+  const kongTies=options.filter(o=>o.kongAcceptable&&!o.best&&o.tile!==chosen.tile);
+  if(!correct&&!state.misses.includes(lesson.id))state.misses.push(lesson.id);
+  if(correct)state.misses=state.misses.filter(id=>id!==lesson.id);
+  state.answers.push({kind:'discard',tile:t,t,correct});persist();nav();
   if($('.candidate'))toggleHint();
   game.className='answered';
-  document.querySelectorAll('.piece').forEach((b,i)=>{b.disabled=true;if(lesson.hand[i]===best.tile && (best!==chosen||i===selected)) b.classList.add('best');});
+  document.querySelectorAll('.piece').forEach((b,i)=>{b.disabled=true;if(lesson.hand[i]===best.tile&&(best!==chosen||i===selected))b.classList.add('best');if(i===selected&&chosen.kongAcceptable&&!chosen.best)b.classList.add('kongOk');});
   $('.score strong').textContent=countCorrect();
-  $('.question').innerHTML=`<h1>${chosen.best?'选对了！':'试试打'+tileName(best.tile)}</h1>`;
+  $('.question').innerHTML=`<h1>${correct?'选对了！':'试试打'+tileName(best.tile)}</h1>`;
   $('.tip')?.remove();$('.levels')?.remove();
-  const why=best.left<other.left ? `打${tileName(best.tile)}${best.left===1?'现在就能听牌':'离胡更近'}，打${tileName(other.tile)}最快还要摸 ${other.left} 张才能胡。` : `两种打法${best.left===1?'都能听牌':'离胡一样近'}，打${tileName(best.tile)}多留了 ${best.total-other.total} 张${best.left===1?'能胡的牌':'进张'}。`;
-  const feedback=lesson.level===2?expertReview(best,other):`<h3>${icon('light')}${lesson.title}</h3><p>${lesson.text}</p><p>${lesson.level&&best.left===other.left?compareDraws(best,other):why}${ties.length?` 打${ties.map(o=>tileName(o.tile)).join('、')}也算对。`:''}</p>`;
+  const why=best.left<chosen.left?`打${tileName(best.tile)}${best.left===1?'现在就能听牌':'离胡更近'}，打${tileName(chosen.tile)}最快还要摸 ${chosen.left} 张才能胡。`:`两种打法${best.left===1?'都能听牌':'离胡一样近'}，打${tileName(best.tile)}多留了 ${best.total-chosen.total} 张${best.left===1?'能胡的牌':'进张'}。`;
+  let feedback;
+  if(chosen.kongAcceptable&&!chosen.best){
+    const held=chosen.kongWaitTiles?.map(tileName).join('、')||tileName(lesson.kind==='kong'?lesson.holdTile:chosen.tile);
+    feedback=`<h3>${icon('light')}保留杠机会也算合理</h3><p>打${tileName(chosen.tile)}后保留三张${held}，第四张还可能在牌墙或之后由别人打出；不能可靠预知它会不会出现。</p><p>这条路线${chosen.left===best.left?'没有增加胡牌距离':`胡牌距离慢一步（最佳 ${best.left}，本选择 ${chosen.left}）`}，牌墙剩 ${lesson.wallLeft} 张，因此把留杠与牌效的取舍都接受。打出的牌可能被对手明杠，但因看不到对手手牌只提示，不据此判错。</p>`;
+  }else if(lesson.level===2)feedback=expertReview(best,other);
+  else feedback=`<h3>${icon('light')}${lesson.title}</h3><p>${lesson.text}</p><p>${lesson.level&&best.left===other.left?compareDraws(best,other):why}${ties.length?` 打${ties.map(o=>tileName(o.tile)).join('、')}也算对。`:''}${kongTies.length?' 其他保留杠机会的出牌也算对。':''}</p>`;
+  const chosenDetails=chosen.best?options.find(o=>!o.best):chosen;
   $('#actions').outerHTML=`<section class="feedback" aria-live="polite">${feedback}
-  ${shapeFeedback(best,other)}${detail(best,chosen.best?'你的选择':'推荐',lesson.level!==2)}${detail(other,chosen.best?'对比':'你的选择',false)}
-  ${ties.length?`<details class="tied"><summary>查看其他同样好的打法</summary>${ties.map(o=>detail(o,'并列',false)).join('')}</details>`:''}</section>
+  ${shapeFeedback(best,other)}${detail(best,chosen.best?'你的选择':'推荐',lesson.level!==2)}${chosenDetails&&chosenDetails!==best?detail(chosenDetails,chosen.best?'对比':'你的选择',false):''}
+  ${ties.length||kongTies.length?`<details class="tied"><summary>查看其他同样好的打法</summary>${[...ties,...kongTies].map(o=>detail(o,'并列',false)).join('')}</details>`:''}</section>
   <div class="after">${btn('retry',icon('repeat')+' 再试一次','secondary')}${btn('next',(state.answers.length===state.batch.length?'本组小结':'下一题')+' '+icon('next'),'primary')}</div>`;
   window.scrollTo(0,0);
 }
@@ -539,8 +592,11 @@ function summary(){
   game.className='summary';
   game.innerHTML=`${levelTabs()}<div class="eyebrow"><i></i>${state.review?'错题重练':'本组小结'}<i></i></div><h1>答对 ${countCorrect()} / ${state.batch.length} 题</h1><p>${countCorrect()===state.batch.length?'每手都选对了！再来一组，换换牌型。':'看看哪手还能打得更好，趁热再练一遍。'}</p>
     <section class="recap">${state.batch.map((id,i)=>{
-      const q=Lessons.make(id),a=state.answers[i],o=q.options;
-      return `<details><summary>${icon(a.correct?'check':'repeat')}<b>${q.title}</b><span>你打了${tileName(a.t)}</span>${icon('chevron')}</summary><div class="mini">${q.hand.map(tile).join('')}</div>${riverView(q)}<p>可以打${o.filter(x=>x.best).map(x=>tileName(x.tile)).join('、')}。${q.text}</p></details>`;
+      const q=Lessons.make(id),a=state.answers[i];
+      const choice=a.kind==='discard'?`打${tileName(a.tile??a.t)}`:KongLessons.actionLabel(a);
+      const recommendations=q.kind==='kong'&&q.type!=='retain'?q.bestActions.map(KongLessons.actionLabel):q.options.filter(x=>x.best||x.kongAcceptable).map(x=>`打${tileName(x.tile)}`);
+      const context=q.kind==='kong'&&q.type!=='retain'?`${q.pending?`<div class="discardPrompt">对手刚打出 <b>${tileName(q.pending.tile)}</b></div>`:''}${q.melds?.length?modeMelds(q.melds):''}${q.lastDraw!==undefined?`<div class="lastDrawNote">题面末张：<b>${tileName(q.lastDraw)}</b></div>`:''}`:'';
+      return `<details><summary>${icon(a.correct?'check':'repeat')}<b>${q.title}</b><span>${choice}</span>${icon('chevron')}</summary><div class="mini">${q.hand.map(tile).join('')}</div>${context}${q.pending?'':riverView(q)}<p>${q.kind==='kong'&&q.type!=='retain'?`建议${recommendations.join('、')}。牌墙剩 ${q.wallLeft} 张；${q.text}`:`牌墙剩 ${q.wallLeft} 张。可以${recommendations.join('、')}。${q.text}`}</p></details>`;
     }).join('')}</section><div class="after">${btn('repeat','重练本组','secondary')}${btn(state.review?'resume':'new',state.review?'返回原练习':'再来一组 '+icon('next'),'primary')}</div>${state.misses.length&&!state.review?btn('review','重练错题（'+state.misses.length+'）','link'):''}`;
   window.scrollTo(0,0);
 }
@@ -573,6 +629,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.do==='confirmNewMode')return confirmNewMode(b.dataset.mode);
   if(b.dataset.do==='showReplay')return showReplay(+b.dataset.replayIndex);
   if(b.dataset.do==='revealReplay')return showReplay(+b.dataset.replayIndex,b.dataset.reveal==='true');
+  if(b.dataset.sceneKind)return answerScene(b.dataset.sceneKind,b.dataset.sceneTile===undefined?undefined:+b.dataset.sceneTile);
   if(b.dataset.step)return showNext(...b.dataset.step.split(',').map(Number));
   if(b.dataset.win)return showLayout(...b.dataset.win.split(',').map(Number));
   if(b.dataset.do) return actions[b.dataset.do]();

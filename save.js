@@ -11,7 +11,7 @@ function readSave(file){
   try{ text=fs.readFileSync(file,'utf8'); }
   catch(e){ if(e.code==='ENOENT')return null; throw e; }
   const saved=JSON.parse(text);
-  if(typeof saved.revision!=='string'||!saved.revision||!Progress.valid(saved.state))throw Error('Invalid save');
+  if(typeof saved.revision!=='string'||!saved.revision||!Progress.valid(saved.state)&&!Progress.isPrevious(saved.state))throw Error('Invalid save');
   return saved;
 }
 function replaceSave(file,saved){

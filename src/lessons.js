@@ -23,11 +23,13 @@ const Lessons = (() => {
     ['234678/3356/2479','别拆好搭子','56筒能接4筒或7筒，24条和79条都只缺中间一张。拆条子中的任一搭，保住56筒。']
   ];
   const harder=typeof module!=='undefined'?require('./challenges.js'):Challenges;
+  const Kong=typeof module!=='undefined'?require('./kong.js'):KongLessons;
   const banks=[bank,...harder];
+  const oldCounts=banks.map(rows=>rows.length);
   const levels=['入门','进阶','高手'];
-  const counts=banks.map(rows=>rows.length);
+  const counts=oldCounts.map((n,level)=>n+Kong.templates(level).length);
   const starts=[0];
-  for(const rows of banks)starts.push(starts.at(-1)+rows.length*48);
+  for(const n of counts)starts.push(starts.at(-1)+n*48);
   const levelOf=id=>starts.findIndex(start=>start>id)-1;
   // Shuffle base rows without replacement. Pick one of 48 views per row.
   function shuffle(level,skip=0){
@@ -39,27 +41,14 @@ const Lessons = (() => {
     }
     return deck;
   }
-  // Old expert IDs used a stride of 100 between views. Migrate every occurrence,
-  // including the session behind an open mistake review and paused difficulty tabs.
-  function upgrade(save){
-    if(save.deck)return;
-    const convert=id=>{
-      const offset=id-starts[2];
-      return offset<0?id:starts[2]+offset%100+Math.floor(offset/100)*counts[2];
-    };
-    const expert=save.paused[2]||save;
-    save.deck=shuffle(2,expert.start>=starts[2]?(expert.start-starts[2])%100+5:0);
-    for(const session of [save,...Object.values(save.paused),...(save.saved?[save.saved]:[])]){
-      if(session.start!==undefined)session.start=convert(session.start);
-      session.batch=session.batch.map(convert);
-    }
-    save.misses=save.misses.map(convert);
-  }
   const orders = ['012','120','201','021','210','102'];
   function make(id) {
-    const level=levelOf(id), rows=banks[level], offset=id-starts[level];
-    const [code,second,reason]=rows[offset%rows.length];
-    const cycle=Math.floor(offset/rows.length), order=orders[cycle%6], flip=Math.floor(cycle/6)%8;
+    const level=levelOf(id), offset=id-starts[level], cycle=Math.floor(offset/counts[level]), row=offset%counts[level];
+    if(row>=oldCounts[level]){const q=Kong.make(level,row-oldCounts[level],cycle);q.id=id;q.level=level;return q;}
+    const rows=banks[level],[code,second,reason]=rows[row];
+    const phase=[[59,45,39,30,20],[59,45,39,30,20],[59,45,40,39,30,20,19,10,1]][level];
+    const wallLeft=phase[(row+cycle)%phase.length],stage=wallLeft>=40?'早期':wallLeft>=20?'中期':'尾局';
+    const order=orders[cycle%6], flip=Math.floor(cycle/6)%8;
     const rank=(s,n)=> (flip & (1<<s)) ? 10-n : +n;
     const transform=code=>Mahjong.parse(code).map(t=>{
       const s=Math.floor(t/9);
@@ -75,14 +64,28 @@ const Lessons = (() => {
       const text=!before.best
         ? `只看手牌，${describe(raw[0])}，${describe(before)}。扣掉牌河里已出的牌，打${Mahjong.name(raw[0].tile)}只剩 ${options.find(o=>o.tile===raw[0].tile).total} 张，${describe(best)}，反而更好。`
         : `有 ${options.filter(o=>o.left===best.left).length} 种打法${best.left===1?'能直接听牌':'最快再摸两张就能胡'}。${describe(best)}${best.left===1?'能胡的牌':'能让你听牌的进张'}，比打${Mahjong.name(next.tile)}多 ${best.total-next.total} 张。`;
-      return {id,level,hand,river,title,text,options,reversed:!before.best};
+      const seen=Mahjong.count([...hand,...river]), handCounts=Mahjong.count(hand);
+      for(const option of options){
+        const remaining=handCounts.slice();remaining[option.tile]--;
+        option.kongWaitTiles=[0,9,18].flatMap(start=>Array.from({length:9},(_,i)=>start+i).filter(t=>remaining[t]>=3&&seen[t]<4));
+        option.kongWait=option.kongWaitTiles.length>0;
+        option.kongAcceptable=option.kongWait&&wallLeft>=20;
+      }
+      return {id,level,hand,river,title,text,options,wallLeft,stage,reversed:!before.best};
     }
     const text=reason.replace(/(\d*)(万|筒|条)/g,(_,digits,suit)=>{
       const s='万筒条'.indexOf(suit);
       return [...digits].map(n=>rank(s,n)).sort().map(n=>'〇一二三四五六七八九'[n]).join('')+'万筒条'[order[s]];
     });
-    return {id,level,hand,river,title:second,text,options:Mahjong.analyze(hand)};
+    const options=Mahjong.analyze(hand),seen=Mahjong.count(hand),handCounts=Mahjong.count(hand);
+    for(const option of options){
+      const remaining=handCounts.slice();remaining[option.tile]--;
+      option.kongWaitTiles=[0,9,18].flatMap(start=>Array.from({length:9},(_,i)=>start+i).filter(t=>remaining[t]>=3&&seen[t]<4));
+      option.kongWait=option.kongWaitTiles.length>0;
+      option.kongAcceptable=option.kongWait&&wallLeft>=20;
+    }
+    return {id,level,hand,river,title:second,text,options,wallLeft,stage};
   }
-  return {make, levels, starts, counts, shuffle, upgrade, levelOf, size:starts.at(-1)};
+  return {make,levels,starts,counts,shuffle,levelOf,size:starts.at(-1)};
 })();
 if (typeof module!=='undefined') module.exports=Lessons;
